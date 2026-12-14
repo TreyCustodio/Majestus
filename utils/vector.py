@@ -1,6 +1,7 @@
 import numpy as np
 from pygame import Rect
 
+
 def vec(*args):
     return np.array((args)).astype(float)
 
@@ -28,3 +29,4 @@ def rectAdd(vector, rect):
    
    return newRect
    
+COORD = [[vec(i*16, j*16) for j in range(13)] for i in range(18)]

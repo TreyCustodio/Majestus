@@ -1,56 +1,77 @@
 ------------------------------
 ==============================
-Tangible Light OST Track Names
+Tangible Light (Majestus OST) Track Names
 ==============================
 ------------------------------
 
 01 - Title Theme
 
-02 - Journaling (Intro Theme)
+02 - Mellow Memos (Intro Theme)
 
 03 - Sinister Sands (Wavering Grotto Main Theme)
 
 04 - Chapel Crawl (Chapel Hall Main Theme)
 
-05 - Stardust Quarry Theme
+05 - Starlit Shadows (Stardust Quarry Theme)
 
-06 - Scorching Fields Theme 1
+06 - Lava Luvsong (Scorching Fields Entrance)
 
-07 - Scorching Fields Theme 2
+07 - Fatal Flames (Scorching Fields Depths)
 
-08 - Frozen Core (Frigid Isles Main Theme)
+08 - Frigid Isles Theme 1
+	- harplike synth chord regression
+	- x distant tundra (quiet bridge)
+	- chilly wind
+	- arctic clap with ice snare and fuzzy kick
+	- hats (x), kick (k), clap (c):
+	- x-x-x-x- | x-x-x-x-
+	- k---c--d | d-ddc-d-
+	- Basically 808s and heartbreak
 
-09 - Frigid Isles Theme 2
+09 - Frigid Isles Theme 2 (Sunken Glacier)
 
-10 - Gale Grove 1
+10 - Vigorous Volt
 
-11 - Gale Grove 2
+11 - Topical Tempest
 
-12 - Thunder Tower 1
+12 - Gale Grove Theme 1
 
-13 - Thunder Tower 2
+13 - Gale Grove Theme 2
 
 14 - Raphael's Tomb
 
 
 ----------------------------------------------------------------
 
+15 - wIlL tHaT bE aLl? (Shop Theme)
 
-15 - Moonlit Dreams (Firi's Theme ? | Stardust Quarry Theme ?)
+16 - Moonlit Dreams (Firi's Theme)
 
-16 - Human Extinction
+17 - Cry of the Elements / 
+	- Hymn of the Fayth / Chapel of the Elders
 
-17 - Boss Theme 2
+18 - Life worth livin' (Boss Theme 1)
 
-18 - Firi vs Myer boss theme (Cry for me)
+19 - Faithless Guardian / Reliquary Guardian / (Boss Theme 2)
 
-19 - Final boss theme
+20 - Battle on an icy shore
 
-20 - Credits Theme
+21 - Firi vs Myer boss theme (Cry for me)
 
-21 - 
+22 - Final boss theme
 
-22 - 
+23 - Credits Theme
+
+24 - Myer Theme
+
+25 -
+
+26 -
+
+27 -
+
+28 -
+
 
 
 

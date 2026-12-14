@@ -110,7 +110,28 @@ class Sign(NonPlayer):
         else:
             engine.displayText(self.text, box=3)
 
-class DarkCloak(NonPlayer):
+
+
+
+class ShopKeep(NonPlayer):
+    """Shopkeeper class"""
+    def __init__(self, position = vec(0,0), file_name = "",
+                 text = SPEECH["null"], icon = None,
+                 nFrames = 6):
+        super().__init__(position, fileName=file_name, offset=(0,0),
+                         nFrames=nFrames)
+        self.text = text
+        self.animate = True
+        self.icon = icon
+    
+    def interact(self, player):
+        return
+        self.interacted = True
+        engine.displayText(self.text, self.icon)
+
+
+class DarkCloak(ShopKeep):
+    """Shopkeeper for Wavering Grotto 1"""
     def __init__(self, position = vec(0,0), text = SPEECH["null"]):
         super().__init__(position, "npc_boner.png", (0,0),nFrames=6)
         self.text = text
@@ -120,6 +141,9 @@ class DarkCloak(NonPlayer):
     def interact(self, engine):
         self.interacted = True
         engine.displayText(self.text, self.icon)
+
+
+
 
 class Grave(NonPlayer):
     def __init__(self, position = vec(0,0), text = SPEECH["null"]):

@@ -14,7 +14,7 @@ class Interactable(Animated):
         self.interacted = False
         self.animate = False
         self.interactable = False
-        self.interactIcon = InteractIcon((self.position[0],self.position[1]-16))
+        self.interact_icon = InteractIcon((self.position[0],self.position[1]-16))
         self.drop = False
         self.disappear = False
         self.id = ""
@@ -23,7 +23,7 @@ class Interactable(Animated):
         self.icon = icon
 
     def update_icon_pos(self):
-        self.interactIcon.position = (self.position[0], self.position[1] - 16)
+        self.interact_icon.position = (self.position[0], self.position[1] - 16)
 
     def get_text(self):
         return ""
@@ -35,17 +35,20 @@ class Interactable(Animated):
         oldRect = self.getCollisionRect()
         newRect = pygame.Rect((oldRect.bottomleft),(oldRect.width,5))
         return newRect
-        
+
+    def draw_icon(self, drawSurface):
+        if self.interactable:
+            self.update_icon_pos()
+            self.interact_icon.draw(drawSurface)
+
     def draw(self, drawSurface, drawHitbox = False, draw_icon = True):
         super().draw(drawSurface, drawHitbox)
         if drawHitbox:
-            interaction = rectAdd(-Drawable.CAMERA_OFFSET, self.getInteractionRect())
+            interaction = rectAdd(-Drawable.CAMERA_OFFSET, self.get_interaction_rect())
             pygame.draw.rect(drawSurface, (255,255,255), interaction, 1)
 
         if draw_icon:
-            if self.interactable:
-                self.updateIconPos()
-                self.interactIcon.draw(drawSurface)
+            self.draw_icon(drawSurface)
 
     def interact(self):
         pass
@@ -56,12 +59,45 @@ class Interactable(Animated):
         engine.selectedItem = "mobster"
 
     def set_interactable(self):
+        """Set self.interactable to True"""
         self.interactable = True
 
     def update(self, seconds):
         super().update(seconds)
         if self.interactable:
-            IconManager.update(self.interactIcon, seconds)
+            IconManager.update(self.interact_icon, seconds)
+
+
+class ShopKeep(Interactable):
+    """Shop keeper class"""
+    def __init__(self, position = vec(0,0), file_name = "npc_boner.png", offset = (0,0),
+                 text = SPEECH["null"], icon = None,
+                 nFrames = 6):
+            
+        super().__init__(position, file_name, (0,0), nFrames=nFrames)
+        self.text = text
+        self.animate = True
+        self.icon = icon
+
+    def get_text(self):
+        return self.text
+    
+    def interact(self):
+        """Trigger the shop routine"""
+        self.interacted = True
+        # engine.displayText(self.text, self.icon)
+
+
+class DarkCloak(ShopKeep):
+    """Shop keeper for Wavering Grotto 1"""
+    def __init__(self, position = vec(0,0),
+                 text = SPEECH["null"]):
+        
+        super().__init__(position, "npc_boner.png", (0,0), nFrames=6,
+                         text=text, icon=(0,1))
+
+    def update_icon_pos(self):
+        self.interact_icon.position = (self.position[0] + 1, self.position[1] - 16)
 
 class Chest(Interactable):
     """
@@ -71,7 +107,7 @@ class Chest(Interactable):
     def __init__(self, position = vec(0,0), text = SPEECH["null"], icon = None):
         super().__init__(position, "Objects.png", (0,1))
         self.icon = icon
-        #self.interactIcon = QuestIcon((self.position[0], self.position[1] -16))
+        #self.interact_icon = QuestIcon((self.position[0], self.position[1] -16))
         self.text = text
 
     def interact(self, engine):#drawSurface
@@ -112,17 +148,8 @@ class Sign(Interactable):
         else:
             engine.displayText(self.text, box=3)
 
-class DarkCloak(Interactable):
-    def __init__(self, position = vec(0,0), text = SPEECH["null"]):
-        super().__init__(position, "npc_boner.png", (0,0),nFrames=6)
-        self.text = text
-        self.animate = True
-        self.icon = (0,1)
-    
-    def interact(self, engine):
-        self.interacted = True
-        engine.displayText(self.text, self.icon)
 
+    
 class Grave(Interactable):
     def __init__(self, position = vec(0,0), text = SPEECH["null"]):
         super().__init__(position, "Objects.png", (7,0))
@@ -142,7 +169,7 @@ class NpcBopper(Interactable):
     def interact(self, engine):
         engine.displayText(self.text)
 
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 20))
 
 class Barrier(Interactable):
@@ -239,7 +266,7 @@ class Mage(Interactable):
 class Geemer(Interactable):
     def __init__(self, position = vec(0,0), text = SPEECH["null"], variant = None, maxCount = 0, fps = 16, color = 0, hungry = False, feedText = "", mobster = False):
         super().__init__(position, "geemer.png", (0, color), mobster=mobster, icon = ICON["geemer"+str(color)])
-        self.interactIcon.position = (self.position[0]+3, self.position[1]-16)
+        self.interact_icon.position = (self.position[0]+3, self.position[1]-16)
         self.vel = vec(0,0)
         self.position = position
         self.text = text
@@ -262,13 +289,13 @@ class Geemer(Interactable):
     def get_icon(self):
         return self.icon
     
-    def updateIconPos(self):
-        self.interactIcon.position = (self.position[0]+3, self.position[1] - 16)
+    def update_icon_pos(self):
+        self.interact_icon.position = (self.position[0]+3, self.position[1] - 16)
 
     def getCollisionRect(self):
         return pygame.Rect((self.position[0]+3, self.position[1]+2),(16,16))
     
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-1,self.position[1]+9), (24,11))
     
     def set_text(self, text=""):
@@ -381,7 +408,7 @@ class GreenHeart(Interactable):
     def draw(self, drawSurface, drawHitbox = False, draw_icon = True):
         Interactable.draw(self, drawSurface, drawHitbox, draw_icon)
 
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         oldRect = self.getCollisionRect()
         newRect = pygame.Rect((oldRect.bottomleft),(oldRect.width,5))
         return pygame.Rect((self.position[0]-2, self.position[1]-2), (20,20))
@@ -415,7 +442,7 @@ class Potion(ShopItem):
     def __init__(self, position=vec(0,0), display = False):
         super().__init__(position, "shop_items.png", (0,0), animate=True, nFrames=4, fps=8, display=display)
 
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 20))
     
     def interact(self, engine):
@@ -440,7 +467,7 @@ class Smoothie(ShopItem):
     def __init__(self, position=vec(0,0), display = False):
         super().__init__(position, "shop_items.png", (0,1), animate=True, row=1, nFrames=4, fps=8, display=display)
     
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
     
     def interact(self, engine):
@@ -460,7 +487,7 @@ class ShopKey(ShopItem):
     def __init__(self, position=vec(0,0), display = False):
         super().__init__(position, "drops.png", (0,3), animate=True, row=3, nFrames=4, fps=8, display= display)
 
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
     
     def interact(self, engine):
@@ -483,7 +510,7 @@ class Syringe(ShopItem):
     def __init__(self, position = vec(0,0), display = False):
         super().__init__(position, "Objects.png", (6,2), animate = False, display=display)
     
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
     
     def interact(self, engine):
@@ -505,7 +532,7 @@ class ChanceEmblem(ShopItem):
     def __init__(self, position):
         super().__init__(position, "Objects.png", (6,3))
     
-    def getInteractionRect(self):
+    def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
     
     def interact(self, engine):

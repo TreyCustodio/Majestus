@@ -1,4 +1,7 @@
 from gameObjects import *
+
+from . import chapel
+
 """
 Map Data for Wavering Grotto
 
@@ -40,7 +43,7 @@ class Wavering_1(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(enemies = [
-                                    Blamer(vec(16*10, 16*4)),
+                                    Fire_Flapper(vec(16*10, 16*4)),
                                     Ice_Flapper(vec(16*8, 16*2)),
                                     BetaFlapper(vec(16*9, 16*3)),
                                     Gale_Flapper(vec(16*8, 16*4)),
@@ -95,13 +98,20 @@ class Wavering_2(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(size = vec(608, 208),
-                         enemies = [Slimer_Poison(vec(16*7, 16*5 + 8)),
-                                    Slimer_Poison(vec(16*21, 16*5 + 8)),
-                                    Slimer_Fast(vec(16*14, 16*5 + 8)),
+                         enemies = [
+                             
+                             
+                                    # Slimer_Poison(vec(16*7, 16*5 + 8)),
+                                    # Slimer_Poison(vec(16*21, 16*5 + 8)),
+                                    # Slimer_Fast(vec(16*14, 16*5 + 8)),
 
-                                    Boner(vec(16*8, 16*2)),
-                                    Boner(vec(16*9, 16*2)),
-                                    Boner(vec(16*10, 16*2))
+                                    Slimer(vec(16*7, 16*5 + 8)),
+                                    Slimer(vec(16*21, 16*5 + 8)),
+                                    Slimer(vec(16*14, 16*5 + 8)),
+
+                                    Boner(vec(16*8, 16*3)),
+                                    Boner(vec(16*9, 16*3)),
+                                    Boner(vec(16*10, 16*3))
                                     ],
                          bgm="03", room_dir="tut_2",
                          roomId=5
@@ -129,7 +139,7 @@ class Wavering_2(MajestusEngine):
         elif trigger_id == 2:
             self.transport(Wavering_3, vec(16*9, 16*18), keepBGM=True)
         elif trigger_id == 3:
-            self.transport(Wavering_Shop, vec(16*9, 300), keepBGM=True)
+            self.transport(Wavering_Shop, position_int=0, keepBGM=False)
         elif trigger_id == 4:
             self.transport(Wavering_Farm, position_int=3, keepBGM=True)
 
@@ -203,12 +213,11 @@ class Wavering_Shop(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(
-                        size = vec(304, 320),
-                         enemies = [Boner(vec(16*8, 16*2)),
-                                    Boner(vec(16*9, 16*2)),
-                                    Boner(vec(16*10, 16*2))
-                                    ],
-                         bgm="03", room_dir="tut_shop",
+                         enemies = [],
+                         npcs = [
+                             DarkCloak(vec(144, 48))
+                         ],
+                         bgm="15", room_dir="tut_shop",
                          roomId=6
                         )
 
@@ -251,9 +260,9 @@ class Wavering_3(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(size = vec(304, 320),
-                         enemies = [Boner(vec(16*8, 16*2)),
-                                    Boner(vec(16*9, 16*2)),
-                                    Boner(vec(16*10, 16*2))
+                         enemies = [Boner(vec(16*8, 16*4 + 8)),
+                                    Boner(vec(16*9, 16*4 + 8)),
+                                    Boner(vec(16*10, 16*4 + 8))
                                     ],
                          bgm="03", room_dir="tut_3",
                          roomId=7
@@ -274,7 +283,9 @@ class Wavering_3(MajestusEngine):
         if trigger_id == 1:
             self.transport(Wavering_2, position_int=2, keepBGM=True)
         elif trigger_id == 2:
-            self.transport(Wavering_Boss, vec(16*9,16*9), keepBGM=False)
+            # self.transport(Wavering_Boss, vec(16*9,16*9), keepBGM=False)
+            self.transport(chapel.Entrance, vec(*get_exit_position(vec(RESOLUTION[0], RESOLUTION[1] * 2), 0)), keepBGM=False)
+
         elif trigger_id == 3:
             self.transport(Wavering_4, position_int=3, keepBGM=True)
 
@@ -396,7 +407,7 @@ class Wavering_Boss(MajestusEngine):
 
         elif self.text_int == 1:
             if not self.speaking:
-                self.bsl("06")
+                self.bsl("16")
                 self.text_int = 2
 
         elif self.text_int == 2:

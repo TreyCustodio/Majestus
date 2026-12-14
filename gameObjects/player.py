@@ -111,7 +111,7 @@ class Player(Animated):
 
         
     def set_position(self, pos):
-        self.position = pos
+        self.position = vec(*pos)
 
     def drink(self):
         self.drunkTimer += 30
@@ -304,7 +304,7 @@ class Player(Animated):
         self.running = True
         self.vel *= 2
         #SoundManager.getInstance().stopSFX("footsteps.wav")
-        SoundManager.getInstance().playSFX("screwattack_loop.wav", -1)
+        # SoundManager.getInstance().playSFX("screwattack_loop.wav", -1)
 
     def stop(self):
         self.slowing = False
@@ -737,10 +737,10 @@ class Player(Animated):
     Collision detection
     """
     def interactable(self, object):
-        return self.getCollisionRect().colliderect(object.getInteractionRect())
+        return self.getCollisionRect().colliderect(object.get_interaction_rect())
     
     def interactableObjects(self, object):
-        return self.getCollisionRect().colliderect(object.getInteractionRect())
+        return self.getCollisionRect().colliderect(object.get_interaction_rect())
     
     def handleCollision(self, object):
         if self.dying:

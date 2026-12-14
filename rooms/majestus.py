@@ -2306,91 +2306,91 @@ class Entrance(AbstractEngine):
 """
 Fire
 """
-class Flame_entrance(AbstractEngine):
-    @classmethod
-    def getInstance(cls):
-        if cls._INSTANCE == None:
-         cls._INSTANCE = cls._Flame_entrance()
+# class Flame_entrance(AbstractEngine):
+#     @classmethod
+#     def getInstance(cls):
+#         if cls._INSTANCE == None:
+#          cls._INSTANCE = cls._Flame_entrance()
       
-        return cls._INSTANCE
+#         return cls._INSTANCE
     
-    class _Flame_entrance(AE):
-        def __init__(self):
-            super().__init__()
-            self.bgm = "pso.mp3"
-            self.ignoreClear = True
-            self.max_enemies = 0
-            self.enemyPlacement = 0
-            self.background = Level("flame_entrance.png")
-            self.doors = [2,3]
-            self.trigger1 = Trigger(door = 3)
-            self.trigger2 = Trigger(door = 2)
-            self.trigger3 = Trigger(vec(16*13 - 2, 16*5), width = 20, height = 12)
-            self.motionTick = 0
-            self.motionTimer = 0.0
-            self.geemer = Geemer(COORD[4][3], text = SPEECH["flame_entrance_geemer"])
-            self.spawning = [self.geemer,
-                             Geemer((COORD[15][6]), text = SPEECH["flame_entrance_geemer2"])
-            ]
-            self.enemies = [Baller(COORD[8][10]),
-                         Baller(COORD[10][10], 1)]
-        #override
-        def createBlocks(self):
-           for i in range(11, 16):
-               for j in range(3, 6):
-                if i == 13 and j == 5:
-                    pass
-                elif j == 5:
-                    if i == 12:
-                        self.blocks.append(IBlock(COORD[i][j], width = 14))
-                    elif i == 14:
-                        self.blocks.append(IBlock((16*i +2, 16*j), width = 14))
-                    else:
-                        self.blocks.append(IBlock(COORD[i][j]))
-                else:
-                    self.blocks.append(IBlock(COORD[i][j]))
-           self.blocks.append(self.trigger1)
-           self.blocks.append(self.trigger2)
-           self.blocks.append(self.trigger3)
+#     class _Flame_entrance(AE):
+#         def __init__(self):
+#             super().__init__()
+#             self.bgm = "pso.mp3"
+#             self.ignoreClear = True
+#             self.max_enemies = 0
+#             self.enemyPlacement = 0
+#             self.background = Level("flame_entrance.png")
+#             self.doors = [2,3]
+#             self.trigger1 = Trigger(door = 3)
+#             self.trigger2 = Trigger(door = 2)
+#             self.trigger3 = Trigger(vec(16*13 - 2, 16*5), width = 20, height = 12)
+#             self.motionTick = 0
+#             self.motionTimer = 0.0
+#             self.geemer = Geemer(COORD[4][3], text = SPEECH["flame_entrance_geemer"])
+#             self.spawning = [self.geemer,
+#                              Geemer((COORD[15][6]), text = SPEECH["flame_entrance_geemer2"])
+#             ]
+#             self.enemies = [Baller(COORD[8][10]),
+#                          Baller(COORD[10][10], 1)]
+#         #override
+#         def createBlocks(self):
+#            for i in range(11, 16):
+#                for j in range(3, 6):
+#                 if i == 13 and j == 5:
+#                     pass
+#                 elif j == 5:
+#                     if i == 12:
+#                         self.blocks.append(IBlock(COORD[i][j], width = 14))
+#                     elif i == 14:
+#                         self.blocks.append(IBlock((16*i +2, 16*j), width = 14))
+#                     else:
+#                         self.blocks.append(IBlock(COORD[i][j]))
+#                 else:
+#                     self.blocks.append(IBlock(COORD[i][j]))
+#            self.blocks.append(self.trigger1)
+#            self.blocks.append(self.trigger2)
+#            self.blocks.append(self.trigger3)
            
-        #override
-        def blockCollision(self):
-            for b in self.blocks:
-                for n in self.npcs:
-                    if n.doesCollide(b):
-                        n.bounce(b)
+#         #override
+#         def blockCollision(self):
+#             for b in self.blocks:
+#                 for n in self.npcs:
+#                     if n.doesCollide(b):
+#                         n.bounce(b)
 
-                self.projectilesOnBlocks(b)
-                if self.player.doesCollide(b):
-                    if b == self.trigger1:
-                        self.transport(Flame_1, 1, keepBGM=False)
-                    elif b == self.trigger2:
-                        self.transport(Grand_Chapel_L, 0)
-                    elif b == self.trigger3:
-                        pass
-                        #self.transportPos(Flame_dispensary, vec(16*9, 16*8))
-                    else:
-                        self.player.handleCollision(b)
+#                 self.projectilesOnBlocks(b)
+#                 if self.player.doesCollide(b):
+#                     if b == self.trigger1:
+#                         self.transport(Flame_1, 1, keepBGM=False)
+#                     elif b == self.trigger2:
+#                         self.transport(Grand_Chapel_L, 0)
+#                     elif b == self.trigger3:
+#                         pass
+#                         #self.transportPos(Flame_dispensary, vec(16*9, 16*8))
+#                     else:
+#                         self.player.handleCollision(b)
 
-        def update(self, seconds):
-            super().update(seconds)
-            if self.motionTick == 0:
-                self.geemer.position[0] += 0.2
-            elif self.motionTick == 1:
-                pass
-            elif self.motionTick == 2:
-                self.geemer.position[0] -= 0.2
-            elif self.motionTick == 3:
-                pass
-            """ elif self.motionTick == 2:
-                self.geemer.position[0] -= 0.2
-            elif self.motionTick == 3:
-                self.geemer.position[1] -= 0.2 """
-            self.motionTimer += seconds
-            if self.motionTimer >= 2.0:
-                self.motionTimer = 0.0
-                self.motionTick += 1
-                self.motionTick %= 4
+#         def update(self, seconds):
+#             super().update(seconds)
+#             if self.motionTick == 0:
+#                 self.geemer.position[0] += 0.2
+#             elif self.motionTick == 1:
+#                 pass
+#             elif self.motionTick == 2:
+#                 self.geemer.position[0] -= 0.2
+#             elif self.motionTick == 3:
+#                 pass
+#             """ elif self.motionTick == 2:
+#                 self.geemer.position[0] -= 0.2
+#             elif self.motionTick == 3:
+#                 self.geemer.position[1] -= 0.2 """
+#             self.motionTimer += seconds
+#             if self.motionTimer >= 2.0:
+#                 self.motionTimer = 0.0
+#                 self.motionTick += 1
+#                 self.motionTick %= 4
 
 class Flame_dispensary(AbstractEngine):
     @classmethod
@@ -2452,78 +2452,78 @@ class Flame_dispensary(AbstractEngine):
                 self.promptResult = False
                 self.selectedItem = ""
 
-class Flame_1(AbstractEngine):
-    @classmethod
-    def getInstance(cls):
-        if cls._INSTANCE == None:
-         cls._INSTANCE = cls._Flame_1()
+# class Flame_1(AbstractEngine):
+#     @classmethod
+#     def getInstance(cls):
+#         if cls._INSTANCE == None:
+#          cls._INSTANCE = cls._Flame_1()
       
-        return cls._INSTANCE
+#         return cls._INSTANCE
     
-    class _Flame_1(AE):
-        def __init__(self):
-            super().__init__()
-            self.bgm = "03"
-            self.ignoreClear = False
-            self.max_enemies = 8
-            self.enemyPlacement = 2
-            self.background = Level("flame_1.png")
-            self.enemies = [FireFlapper() for i in range(6)]
-            self.enemies.append(Flapper())
-            self.enemies.append(Flapper())
-            self.doors = [1,2,3]
-            self.trigger1 = Trigger(door = 1)
-            self.trigger2 = Trigger(door = 2)
-            self.trigger3 = Trigger(door=3)
+#     class _Flame_1(AE):
+#         def __init__(self):
+#             super().__init__()
+#             self.bgm = "03"
+#             self.ignoreClear = False
+#             self.max_enemies = 8
+#             self.enemyPlacement = 2
+#             self.background = Level("flame_1.png")
+#             self.enemies = [FireFlapper() for i in range(6)]
+#             self.enemies.append(Flapper())
+#             self.enemies.append(Flapper())
+#             self.doors = [1,2,3]
+#             self.trigger1 = Trigger(door = 1)
+#             self.trigger2 = Trigger(door = 2)
+#             self.trigger3 = Trigger(door=3)
 
-            self.obstacles = [
-                Boulder((16*2 -10, 16*4 - 8)),
-                Boulder((16*4 -10, 16*6 - 8)),
-                Boulder((16*2 -10, 16*7 + 8))
-                ]
+#             self.obstacles = [
+#                 Boulder((16*2 -10, 16*4 - 8)),
+#                 Boulder((16*4 -10, 16*6 - 8)),
+#                 Boulder((16*2 -10, 16*7 + 8))
+#                 ]
 
-            self.lockedSwitch = LockedSwitch(COORD[9][6])
+#             self.lockedSwitch = LockedSwitch(COORD[9][6])
             
-            self.switches.append(self.lockedSwitch)
-            self.yblock1 = Block((144,16*1), (5,5))
-            self.yblock2 = Block((144-16,16*1), (5,5))
-            self.yblock3 = Block((144+16,16*1), (5,5))
-            self.blocks.append(self.yblock1)
-            self.blocks.append(self.yblock2)
-            self.blocks.append(self.yblock3)
+#             self.switches.append(self.lockedSwitch)
+#             self.yblock1 = Block((144,16*1), (5,5))
+#             self.yblock2 = Block((144-16,16*1), (5,5))
+#             self.yblock3 = Block((144+16,16*1), (5,5))
+#             self.blocks.append(self.yblock1)
+#             self.blocks.append(self.yblock2)
+#             self.blocks.append(self.yblock3)
 
 
 
-        def handleClear(self):
-            self.lockedSwitch.unlock()
-        #override
-        def createBlocks(self):
-           self.blocks.append(self.trigger1)
-           self.blocks.append(self.trigger2)
-           self.blocks.append(self.trigger3)
+#         def handleClear(self):
+#             self.lockedSwitch.unlock()
+#         #override
+#         def createBlocks(self):
+#            self.blocks.append(self.trigger1)
+#            self.blocks.append(self.trigger2)
+#            self.blocks.append(self.trigger3)
            
            
-        #override
-        def blockCollision(self):
-           for b in self.blocks:
-              self.projectilesOnBlocks(b)
-              self.enemyCollision(b)
-              if self.player.doesCollide(b):
-                if b == self.trigger1:
-                   self.transport(Flame_entrance, 3, keepBGM=False)
-                elif b == self.trigger2:
-                    self.transport(Flame_2, 0, keepBGM=True)
-                elif b == self.trigger3:
-                    self.transport(Flame_4, 1)
-                else:
-                    self.player.handleCollision(b)        
+#         #override
+#         def blockCollision(self):
+#            for b in self.blocks:
+#               self.projectilesOnBlocks(b)
+#               self.enemyCollision(b)
+#               if self.player.doesCollide(b):
+#                 if b == self.trigger1:
+#                    self.transport(Flame_entrance, 3, keepBGM=False)
+#                 elif b == self.trigger2:
+#                     self.transport(Flame_2, 0, keepBGM=True)
+#                 elif b == self.trigger3:
+#                     self.transport(Flame_4, 1)
+#                 else:
+#                     self.player.handleCollision(b)        
 
-        def handleCollision(self):
-            super().handleCollision()
-            self.despawnOnPress(self.yblock1, self.lockedSwitch)
-            if self.yblock1 not in self.blocks:
-                self.disappear(self.yblock2)
-                self.disappear(self.yblock3)
+#         def handleCollision(self):
+#             super().handleCollision()
+#             self.despawnOnPress(self.yblock1, self.lockedSwitch)
+#             if self.yblock1 not in self.blocks:
+#                 self.disappear(self.yblock2)
+#                 self.disappear(self.yblock3)
 
 class Flame_2(AbstractEngine):
     @classmethod

@@ -1,11 +1,12 @@
 from pygame import Surface, Rect, transform
 from gameObjects import *
 from .player import *
-from utils import vec, RESOLUTION, INV
+from utils import vec, RESOLUTION, INV, get_door_position, get_exit_position
 
 from abc import ABC, abstractmethod
 import os
 import re
+import math
 
 
 """
@@ -140,10 +141,23 @@ class MajestusEngine(ABC):
         self.bgm = bgm
         self.boss_theme = None
         self.camera = Camera.getInstance()
+        self.camera_blend = -5
+
+
+        # Intro_1 locks the camera to the top of the room after the player
+        # reaches the upper section.
+        self.camera_lock_y = None
+        self.camera_lock_active = False
+        self.camera_lock_transition = False
+        if type(self).__name__ == "Intro_1":
+            self.camera_lock_y = size[1] / 2 - 32
+
+
 
         #   == General States ==  #
         self.dead = False
         self.quitting = False
+        self.shopping = False
         self.fighting_boss = False
         self.draw_boss_health = False
 
@@ -195,6 +209,7 @@ class MajestusEngine(ABC):
         ##  Collision Blocks ##
         self.blocks = []
         self.triggers = []
+        self.switches = []
 
         ##  Doors   ##
         self.doors = []
@@ -268,7 +283,7 @@ class MajestusEngine(ABC):
         if keep_bgm:
             pass
         else:
-            SoundManager.getInstance().play_ost(self.bgm)
+            self.play_ost(self.bgm)
 
         if place_enemies:
             pass
@@ -279,6 +294,8 @@ class MajestusEngine(ABC):
         else:
             self.player = player
         self.player.set_position(position)
+        self.camera.position = self.player.position.copy()
+        Drawable.updateOffset(self.camera, self.size)
 
         #   Load the enmies #
         self.load_enemies()
@@ -298,7 +315,10 @@ class MajestusEngine(ABC):
         position -> 0-3 representing cardinal direction, or a specific coordinate
         keepBgm -> keeps the bgm
         """
-        print(self.transporting)
+        #   !!!!    #
+        #   Moving down while being pushed into the next room by an
+        #   Enemy will softlock you by making the room think you are transporting
+        #   But not fading properly / letting display_manager know.
         if not self.transporting and not self.lock_transition:
             
             self.fade()
@@ -338,7 +358,8 @@ class MajestusEngine(ABC):
 
     def play_ost(self, music, play_intro = False):
         """Play a track from the ost"""
-        SoundManager.getInstance().play_ost(music, play_intro)
+        if music != None:
+            SoundManager.getInstance().play_ost(music, play_intro)
 
     def play_sound(self, sound):
         """Play a sound effect"""
@@ -398,6 +419,7 @@ class MajestusEngine(ABC):
             #Top
             self.blocks.append(IBlock((i*16, 0), height=42))
             self.blocks.append(IBlock((i*16 +16*11, 0), height=42))
+
 
     def createVertical(self):
         ###Quadrant 1
@@ -482,6 +504,27 @@ class MajestusEngine(ABC):
             self.blocks.append(IBlock((i*16 + 304, 0), height=42))
             self.blocks.append(IBlock((i*16 +16*11 + 304, 0), height=42))
 
+    def createLava(self):
+        ##Left, Right
+        for i in range(1,5):
+            #Left
+            self.blocks.append(IBlock((0, i*16), width=26))
+            self.blocks.append(IBlock((0, i*16 + 16*7), width=26))
+
+            #Right
+            self.blocks.append(IBlock((18*16 - 8, i*16), width=26))
+            self.blocks.append(IBlock((18*16 - 8, i*16 + 16*7), width=26))
+
+        ##Bottom, Top
+        for i in range(8):
+            #Bottom
+            self.blocks.append(IBlock((i*16, 19*10 + 2), height=16))
+            self.blocks.append(IBlock((i*16 + 16*11, 19*10 + 2), height=16))
+
+            #Top
+            self.blocks.append(IBlock((i*16, 0), height=16))
+            self.blocks.append(IBlock((i*16 +16*11, 0), height=16))
+
     def set_doors(self, shape: str ="square", quadrants: int = 1):
         """(WIP)
         quadrants -> the number of square quandrants the room will have"""
@@ -514,6 +557,32 @@ class MajestusEngine(ABC):
                     self.blocks.append(IBlock((0 + RESOLUTION[0] * i, 6*16), width=42))
                     self.blocks.append(IBlock((0 + RESOLUTION[0] * i, 7*16), width=42))
 
+        if shape == "lava":
+            for i in range(quadrants):
+                ###  Quadrant 1
+                ##  Bottom
+                if 0 + (i * 4) not in self.doors:
+                    self.blocks.append(IBlock((16*8 + RESOLUTION[0] * i, 19*10 + 2), height=16))
+                    self.blocks.append(IBlock((16*9 + RESOLUTION[0] * i, 19*10 + 2), height=16))
+                    self.blocks.append(IBlock((16*10 + RESOLUTION[0] * i, 19*10 + 2), height=16))
+        
+                ##  Right - Also Middle
+                if 1 + (i * 4) not in self.doors:
+                    self.blocks.append(IBlock((16*17 + 8 + RESOLUTION[0] * i, 5*16), width=26))
+                    self.blocks.append(IBlock((16*17 + 8 + RESOLUTION[0] * i, 6*16), width=26))
+                    self.blocks.append(IBlock((16*17 + 8 + RESOLUTION[0] * i, 7*16), width=26))
+        
+                ##  Top
+                if 2 + (i * 4) not in self.doors:
+                    self.blocks.append(IBlock((16*8 + RESOLUTION[0] * i, 0), height=42))
+                    self.blocks.append(IBlock((16*9 + RESOLUTION[0] * i, 0), height=42))
+                    self.blocks.append(IBlock((16*10 + RESOLUTION[0] * i, 0), height=42))
+        
+                ##  Left
+                if 3 + (i * 4) not in self.doors:
+                    self.blocks.append(IBlock((0 + RESOLUTION[0] * i, 5*16), width=42))
+                    self.blocks.append(IBlock((0 + RESOLUTION[0] * i, 6*16), width=42))
+                    self.blocks.append(IBlock((0 + RESOLUTION[0] * i, 7*16), width=42))
 
         #   Build Vertical Quadrants    #
         elif shape == "vertical":
@@ -594,6 +663,18 @@ class MajestusEngine(ABC):
         #   Draw Layer 4    #
         #   Draw Layer 5    #
 
+        
+
+        
+
+        #   Switches #
+        for s in self.switches:
+            s.draw(surf)
+
+        #   Blocks  #
+        for b in self.blocks:
+            b.draw(surf)
+
         #   NPCs    #
         for n in self.npcs:
             n.draw(surf)
@@ -605,17 +686,15 @@ class MajestusEngine(ABC):
         #   Enemies #
         for e in self.loaded_enemies:
             e.draw(surf)
-
+        
         #   Player's Weapons    #
         for w in self.weapons:
             w.draw(surf)
-
+        
         #   Player  #
         self.player.draw(surf)
 
-        #   Blocks  #
-        for b in self.blocks:
-            b.draw(surf)
+        
 
         #   HUD #
         self.hud.draw(surf, self.player)
@@ -628,7 +707,7 @@ class MajestusEngine(ABC):
         if self.player.bullet != None:
             self.weapons.append(self.player.getBullet())
             self.player.bullet = None
-            self.play_sound("shoot.wav")
+            # self.play_sound("shoot.wav")
 
 
         #Flames
@@ -783,6 +862,17 @@ class MajestusEngine(ABC):
         if self.boss_theme != None:
             self.play_ost(self.boss_theme, True)
 
+
+
+    def get_camera_blend(self, target_x, target_y, seconds, base_rate=5):
+        """Return a time-based blend that grows with camera-to-target distance."""
+        distance = math.hypot(
+            target_x - self.camera.position[0],
+            target_y - self.camera.position[1]
+        )
+        rate = base_rate + distance / 100
+        return 1 - math.exp(-rate * seconds)
+
     def update_camera(self, seconds) -> None:
         """ 
         if self.camera.position[0] == 0:
@@ -795,10 +885,47 @@ class MajestusEngine(ABC):
         # self.camera.position[0] = int(self.player.position[0]) + (self.player.get_width() // 2)
         # self.camera.position[1] = int(self.player.position[1]) + (self.player.get_height() // 2)
 
-        self.camera.position[0] = int(self.player.position[0]) - (self.camera.getSize()[0] // 2)
-        self.camera.position[1] = int(self.player.position[1]) - (self.camera.getSize()[1] // 2)
+        # Lock the camera once the player reaches the top room
+        was_camera_lock_active = self.camera_lock_active
+        if (self.camera_lock_y is not None) and (self.player.position[1] <= self.camera_lock_y):
+            self.camera_lock_active = True
+        elif self.camera_lock_active == True:
+            self.camera_lock_active = False
+        self.camera_lock_transition = (self.camera_lock_active != was_camera_lock_active)
+        
+
+        # Set the target coordinates and blend value
+        #
+        # These settings depend on the room.
+        # For Intro_1, we only lock the camera for the
+        # puzzle at the top of the room.
+        # So we set target_x and target_y accordingly.
+        if self.camera_lock_active:
+            target_x = 152
+            target_y = 0
+        else:
+            # Set the target coordinates and the blend value
+            target_x = int(self.player.position[0]) - (self.camera.getSize()[0] // 2) + 8
+            target_y = int(self.player.position[1]) - (self.camera.getSize()[1] // 2)
+        
+        blend = (
+            self.get_camera_blend(target_x, target_y, seconds)
+            if self.camera_lock_transition else 1
+        )
+
+        self.camera.position[0] += (target_x - self.camera.position[0]) * blend
+        self.camera.position[1] += (target_y - self.camera.position[1]) * blend
+
+        # Snap the camera in place once it catches up to the player
+        if abs(target_x - self.camera.position[0]) < 0.5:
+            self.camera.position[0] = target_x
+        if abs(target_y - self.camera.position[1]) < 0.5:
+            self.camera.position[1] = target_y
 
         Drawable.updateOffset(self.camera, self.size)
+
+
+
 
     def update(self, seconds, update_enemies = True, update_weapons = True) -> None:
         #   Floor   #

@@ -53,6 +53,7 @@ class Cube(object):
             "wait": State(starting_frame=0, row=1, nFrames=6, fps=16),
             "done": State(starting_frame=0, row=2, nFrames=6, fps=16),
             "mad": State(starting_frame=0, row=3, nFrames=4, fps=16),
+            "closing": State(starting_frame=0, row=4, nFrames=1, fps=16),
         }
 
 
@@ -112,6 +113,7 @@ class Box:
         self.position = position
         self.file_name = file_name
         self.image = SpriteManager.getInstance().getSprite(file_name, (4, 0))
+        # self.image = pygame.transform.scale(self.image, (300, 72))
         
         self.starting = False
         self.closing = False
@@ -119,7 +121,8 @@ class Box:
 
     def set_image(self):
         self.image = SpriteManager.getInstance().getSprite(self.file_name, (self.frame, 0))
-    
+        # self.image = pygame.transform.scale(self.image, (300, 72))
+
     def clean(self):
         SpriteManager.getInstance().remove(self.file_name, (0,0))
 
@@ -145,6 +148,7 @@ class TextBox(Box):
         self.position = position
         self.file_name = file_name
         self.image = SpriteManager.getInstance().getSprite(file_name, (4, 0))
+        self.image = pygame.transform.scale(self.image, (300, 72))
         
         self.starting = True
         self.closing = False
@@ -153,6 +157,7 @@ class TextBox(Box):
 
     def set_image(self):
         self.image = SpriteManager.getInstance().getSprite(self.file_name, (self.frame, 0))
+        self.image = pygame.transform.scale(self.image, (300, 72))
 
     def open(self):
         self.frame == 4
@@ -870,16 +875,14 @@ class TextEngine(object):
         TextEngine.BACKGROUND.draw(screen)
         screen.blit(TextEngine.BOX, vec(0,0))
 
-        
-
-        #   (Case 1) We're closing, so we do nothing else
-        if TextEngine.closing():
-            return
-        
         ##  Draw any additional surfaces    #
         for s in TextEngine.OBJECTS:
             s.draw(screen)
 
+        #   (Case 1) We're closing, so we do nothing else
+        if TextEngine.closing():
+            return
+            
         #   (Case 2) We're at the end of the dialogue or awaiting input
         if TextEngine.atEnd() or TextEngine.waiting():
             #   Display the input icon  #
@@ -1244,6 +1247,7 @@ class TextEngine(object):
                             TextEngine.A = 255
                             TextEngine.STATES["closing"] = False
                             TextEngine.STATES["done"] = True
+                            TextEngine.OBJECTS[0].set_state('closing')
                     else:
                         TextEngine.BOX.set_alpha(TextEngine.A)
                         TextEngine.A -= 20

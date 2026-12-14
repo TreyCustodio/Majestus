@@ -1,0 +1,63 @@
+=============
+Locations
+=============
+
+
+(1) Wavering Grotto
+A swampy underground cave.
+Main Enemy Types:
+- Reptilian
+- Skeletal
+- Avian
+- Non
+
+
+(2) Chapel Hall
+The remains of an ancient chapel.
+It's crawling with undead creatures
+and ghostly apparitions.
+
+Main Enemy Types:
+- Non
+- Phantom
+- Skeletal
+- Stone
+
+(3) Stardust Quarry
+- Non
+- Light
+- Dark
+- Phantom
+- Soul Bending
+
+(4) Flaming Fields
+- Fire
+- Skeletal
+- Avian
+- Reptilian
+
+(5) Icicle Isles
+- Ice
+- Skeletal
+- Avian
+- Reptilian
+
+(6) Thunder Throwdown
+- Thunder
+- Skeletal
+- Avian
+- Reptilian
+
+(7) Gale Grove
+- Wind
+- Skeletal
+- Avian
+- Reptilian
+
+
+(8) Raphael's Tomb
+- Skeletal
+- Phantom
+- Fire, Ice, Thunder, Wind
+- Light, Dark
+- Soulbending

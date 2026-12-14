@@ -1,35 +1,34 @@
-from rooms import majestus, grotto, isles
+from rooms import majestus, grotto, chapel, fields, isles
 
 LOAD = {
-    #   First Room of the Game  #
-    "room": grotto.Wavering_1,
+    # ==== Wavering Grotto ==== #
+    "room": grotto.Wavering_Shop,
     "position": (16*9, 16*9),
     "area": False
 
-    # "room": isles.Frigid_1,
-    # "position": (16*9, 16*9),
-    # "area": False
 
-
+    # ==== Grotto Boss ==== #
     # "room": grotto.Wavering_Boss,
     # "position": (16*9, 16*9),
     # "area": False
     
-    #   Test Room   #
-    # "room": majestus.Test,
-    # "position": (16*9, 16*11),
-    # "area": False,
+
+
+
     
-    #   Lava Knight Fight   #
-    # "room": majestus.Knight_old,
+
+    # ==== Chapel Hall ==== #
+    # "room": chapel.Entrance,
     # "position": (16*9, 16*11),
     # "area": False
 
-    # "room": majestus.Intro_1,
-    # "position": (16*9, 16*11),
-    # "area": False
 
-    # "room": majestus.Flame_1,
-    # "position": (16*9, 16*11),
-    # "area": False
+
+
+
+    
+    # ==== Flaming Fields ==== #
+#     "room": fields.Flame_0,
+#     "position": (16*9, 16*10),
+#     "area": False
 }

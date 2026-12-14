@@ -7,6 +7,32 @@ RESOLUTION = vec(304,208)
 SCALE = 3
 UPSCALED = RESOLUTION * SCALE
 EPSILON = 0.01
+TRANSPORT_POSITIONS = {
+    "bottom": (16*9, 16*11),
+    "top": (16*9, 8)
+}
+
+def get_door_position(room_size, door_position, door_width = 16, door_height = 16) -> tuple:
+    if door_position == "bottom" or door_position == 0:
+        return (room_size[0] // 2 - (8 * door_width // 16), room_size[1])
+    
+    elif door_position == "top" or door_position == 2:
+        return (room_size[0] // 2 - (8 * door_width // 16), -16)
+
+    elif door_position == "left" or door_position == 1:
+        return (0,0)
+    
+    elif door_position == "right" or door_position == 3:
+        return(0,0)
+    
+    return (0,0)
+
+def get_exit_position(room_size, exit_door_position) -> tuple:
+    if exit_door_position == "bottom" or exit_door_position == 0:
+        return (room_size[0] // 2 - 8, room_size[1] - 22)
+
+    elif exit_door_position == "top" or exit_door_position == 2:
+        return (room_size[0] // 2 - 8, 8)
 
 
 
@@ -298,7 +324,7 @@ FLAGS = [False for i in range(300)]
 """
 16x16 coordinates of the screen
 """
-COORD = [[(i*16, j*16) for j in range(13)] for i in range(18)]
+
 
 
 
@@ -663,12 +689,12 @@ your ammo count!\n",
     "room_clear":
 "   Room cleared!",
 "intro_geemer":"You thought I was a monster,\n\
-didn't you?\n\
+didn't you?$$\n\
 Don't worry, man,\n\
-I get that a lot.\n\
+I get that a lot.$$\n\
 What's a dude like you\n\
-doing in here anyway?\n\
-Heh heh heh heh.&&\n\
+doing in here anyway?&&\n\
+Heh heh heh heh.$$\n\
 You humans always gotta\n\
 satisfy those desires...\n",
 
@@ -698,17 +724,17 @@ of the four divine guardians.\n\
     
     "intro_plantgeemer":
 "Mannnnn, I need energy...&&\n\
-Green energy...&&\n\
-.............................&&\n\
-Know what I mean, dude?&&\n",
+Green energy...$$\n\
+.............................$$\n\
+Know what I mean, dude?\n",
 
 "intro_plantgeemer2":
 "Is that what I think it is?&&\n\
-Oh, dude, you're the best!&&\n",
+Oh, dude, you're the best!\n",
 
 
 "intro_plantgeemer3":
-"Laaaaaaaaaterrrrr...&&",
+"Laaaaaaaaaterrrrr...",
 
 
 "intro_chest":
@@ -720,15 +746,23 @@ might want it.\n",
 "   Divine forces prevent\n\
     you from leaving.\n",
 
+"intro_music":
+"Dude, who made this banger?&&\n\
+What's that?\n\
+You don't hear any music?$$\n\
+...................$$\n\
+I guess I'm just making music\n\
+in my mind then.\n",
+
     "intro_switches":
-"Whattup, my guy?&&\n\
+"Whattup, my guy?$$\n\
 If ya had a block to push,\n\
 I bet you could keep that\n\
-red switch pressed down, man.&&\n\
-Yeah, the one by my bro.&&\n\
+red switch pressed down, man.$$\n\
+Yeah, the one by my bro.$$\n\
 He must be too light to\n\
-weigh it down...\n\
-Ha ha ha ha.&&\n",
+weigh it down...$$\n\
+Ha ha ha ha.\n",
 
 "intro_switches2":
 "Man, I've been pondering...&&\n\
@@ -741,13 +775,12 @@ Green means they're timed.\n",
 
 "intro_pushableblocks":
 "Do you know about those\n\
-pushable blocks?\n\
-Dude.&&\n\
+pushable blocks?&& Dude!$$\n\
 They were actually created\n\
-by the goddess's frost.\n\
+by the goddess's frost.$$\n\
 When they touch anything\n\
 they don't wanna touch,\n\
-They disappear!&&\n",
+They disappear!\n",
 
 
 "intro_roomclear":
@@ -757,7 +790,7 @@ monsters around. Nice.&&\n",
 
 "intro_combat":
 "Have you tried fighting\n\
-while on the verge of death?\n\
+while on the verge of death?$$\n\
 They say that fortune\n\
 favors the brave!\n",
 
@@ -773,27 +806,27 @@ What?&&\n",
 "menu_reminder":
 "I'm sure you're quite\n\
 versatile with those weapons,\n\
-aren't you, baby?&&\n",
+aren't you, baby?\n",
 
 "thunder_1":
 "Can ya feel the rhythm,\n\
 lil guy? Check it!\n\
-My name is big G,\n\
+My name is big G,$$\n\
 Ya can\'t move like me,\n\
 can\'t sing like me,\n\
-can\'t sting like me,\n\
+can\'t sting like me,$$\n\
 can\'t swing like me,\n\
-don\'t got bling like me...\n\
-What? You said Geemers\n\
+don\'t got bling like me...$$\n\
+What? Geemers\n\
 don\'t have names?\n\
 Way to kill the vibe!&&\n",
 
 
 "thunder_2":
 "Soooooooooooo\n\
-hungryyyyyyyyyyy...\n\
+hungryyyyyyyyyyy...$$\n\
 Foooooooooooood\n\
-stolennnnnnnnnn\n\
+stolennnnnnnnnn$$\n\
 byyyyyyyyyyyyy\n\
 monstersssssssss.\n",
 
@@ -806,7 +839,7 @@ myyyyyyy guyyyyyy!\n",
 "thunder_sign":
 "Ya know, game design is\n\
 a lot harder than I thought,\n\
-but what else would I do?\n\
+but what else would I do?$$\n\
 Write a book?\n\
 And who said anything\n\
 about a fourth wall?\n",
@@ -843,25 +876,25 @@ to get to Scorching Fields.\n",
 
 "skipping_text":
 "Dude... You can skip\n\
-text by pressing SPACE.\n\
+text by pressing SPACE...$$\n\
 It's pretty useful in a\n\
-variety of situations.\n\
+variety of situations.$$\n\
 Like the one you're\n\
-in right now.\n\
+in right now.$$\n\
 You see, you think\n\
 I'll stop talking\n\
-if you listen to me\n\
+if you listen to me$$\n\
 for long enough,\n\
 but I'll never stop\n\
-talking, and you'll\n\
+talking, and you'll$$\n\
 never be able to escape\n\
 my undying wrath,\n\
-as I impose my will\n\
+as I impose my will$$\n\
 upon your brittle soul,\n\
 thrusting your hopes and\n\
-dreams into endless oblivion,\n\
+dreams into endless oblivion,$$\n\
 never able to return to\n\
-your feeble endeavors,\n\
+your feeble endeavors,$$\n\
 sinking hoplelessly into\n\
 a flood of sorrow.\n",
 
@@ -880,14 +913,14 @@ i'll sell it to ya.\n",
 "flame_entrance_geemer":
 "Ya don't see too many\n\
 Geemers around these parts.\n\
-Not anymore that is.&&\n\
+Not anymore that is.$$\n\
 Everyone used to live in\n\
-harmony and farm together...\n\
-But those Stompers...&&\n\
+harmony and farm together...$$\n\
+But those Stompers...$$\n\
 They smash the land,\n\
 they burn it all up,\n\
-and they slaughter at will!&&\n\
-What a shame...&&\n",
+and they slaughter at will!$$\n\
+What a shame...\n",
 
 "flame_entrance_geemer2":
 "You're a human!&&\n\
@@ -1097,8 +1130,12 @@ for slaying every enemy.\n\
 It's never a bad idea\n\
 to bash some heads in.\n",
 
+
+
+
+
 "null":
-"Nothing to see here."
+"Nothing to see here.\n"
 
 
 }

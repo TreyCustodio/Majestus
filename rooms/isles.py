@@ -5,23 +5,45 @@ Map Data for Frigid Isles
 ~
 ~
 """
+from gameObjects import *
+from gameObjects.player import RESOLUTION
+from utils import RESOLUTION, TRANSPORT_POSITIONS
+
+from . import chapel
 
 
+class IceEngine(MajestusEngine):
+    def __init__(self, size=RESOLUTION, enemies=[], max_enemies=0, npcs=[], bgm="01", room_dir="", roomId=-1, has_ground=False):
+            super().__init__(size, enemies, max_enemies, npcs, bgm, room_dir, roomId, has_ground)
 
-class Frigid_1(MajestusEngine):
+    def load_blocks(self):
+        self.createLava()
+
+    def load_doors(self):
+        self.set_doors("lava")
+
+    def play_ost(self, name, intro=True):
+        if name != None:
+            SoundManager.getInstance().play_ost(name, False)
+
+    def load_progress(self):
+        return
+
+
+class Ice_1(IceEngine):
     def __init__(self):
-        super().__init__(enemies = [],
-                            bgm = "08", room_dir = "frigid_1",
-                            roomId = 1)
-        self.bgm = "08"
+        super().__init__(
+            room_dir = "frigid_1",
+            enemies = [],
+            bgm = "08",
+        )
 
-        # self.ignoreClear = True
-        # self.max_enemies = 0
-        # self.enemyPlacement = 0
-        # self.background = Level("frost_1.png")
-        # self.doors = [0]
-        # self.toChapel = Trigger(door = 0)
-        # #self.trigger1 = Trigger(door = 0)
+        self.doors = [0]
+        self.toChapel = Trigger(door = 0, id = "chapel")
+
+        self.blocks += [
+            self.toChapel
+        ]
         # self.torch1 = Torch((COORD[7][5]), lit = False)
         # self.torch2 = Torch((COORD[11][5]), lit = False)
 
@@ -40,7 +62,8 @@ class Frigid_1(MajestusEngine):
         self.createSquare()
 
     def trigger_collision(self, trigger_id):
-        if trigger_id == 1:
+        if trigger_id == "chapel":
+            self.transport(chapel.Grand_Chapel, position=vec(16*9, 16*2), keepBGM=False)
             return
             self.transport(Wavering_2, position=vec(16*28, 16*11), keepBGM=True)
 

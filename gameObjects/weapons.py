@@ -222,7 +222,7 @@ class Bullet(AbstractWeapon):
                 return
         
         self.hit = True
-        engine.play_sound("dink.wav")
+        # engine.play_sound("dink.wav")
         engine.player.arrowCount += 1
         engine.player.shooting = False
     

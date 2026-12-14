@@ -727,6 +727,11 @@ class Flapper(Enemy):
         (1) -> 20% chance: Move in any direction
         (2) -> 40% Stop
         (3) -> 40% Keep moving same direction
+
+        Consider this:
+        *If the flapper collides with a wall on the next frame,
+        then try moving another direction*
+        *How do we calculate where it will be on the next frame?*
         """
         if self.frame_counter == self.movement_frames:
             self.frame_counter = 0
@@ -1088,7 +1093,8 @@ class Slimer_Fast(Slimer):
 class Blamer(Enemy):
     def __init__(self, position=vec(0, 0), file_name = "blamer.png",
                     type = Phantom, hp = 5, speed = 20,
-                    fps = 8, direction = 0):
+                    fps = 8, direction = 0,
+                    starting_frame = 0):
         super().__init__(position, file_name,
                             nFrames=3, fps=fps,
                             max_hp = hp, hp = hp,
@@ -1103,7 +1109,7 @@ class Blamer(Enemy):
         self.motion_delta = 8
         self.visible_frames = 120
         self.invisible_frames = 200
-        self.frame_counter = 0
+        self.frame_counter = starting_frame
         self.alpha = 0
         self.set_alpha(0)
 
@@ -1201,12 +1207,21 @@ class AlphaFlapper(Enemy):
                          type=type)
 
         self.ignore_collision = True
+        self.movement_frames = 8
+        self.frame_counter = 0
+        self.set_damage_pallet()
+        self.set_heal_pallet()
+
+
 
     def get_drop(self):
         return GreenHeart(vec(self.position[0] + self.image.get_width()//2, self.position[1] + self.image.get_height()//2))
     
     def get_money(self):
         return Buck(vec(self.position[0] + self.image.get_width()//2, self.position[1] + self.image.get_height()//2))
+
+    def update_movement(self, seconds, player):
+        Flapper.update_movement(self, seconds, player)
 
 class IceAlphaFlapper(AlphaFlapper):
     def __init__(self, position = vec(0,0)):
