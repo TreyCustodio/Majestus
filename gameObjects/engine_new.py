@@ -127,7 +127,8 @@ Engine Class
 class MajestusEngine(ABC):
     """An Abstract engine that controls the game's objects"""
     def __init__(self, size = RESOLUTION, enemies = [], max_enemies = 0, npcs = [], bgm = "01", room_dir = "",
-                 roomId = -1, has_ground = False):
+                 roomId = -1, has_ground = False,
+                 shop_items = []):
 
         #   == Metadata ==    #
         self.room_dir = room_dir
@@ -166,6 +167,7 @@ class MajestusEngine(ABC):
         self.shop_keeper = None
         self.highlighter = None
         self.shop_hud = None
+        self.selected_item = None
 
         #   == Dialogue States and Objects == #
         self.speaking = False
@@ -174,6 +176,7 @@ class MajestusEngine(ABC):
         self.cube_state = None
         self.box_pos = vec(0,0)
         self.cutscene = False
+        self.prompt_result = False
         self.text = ""
         self.char_sound = "text_2.wav"
 
@@ -200,7 +203,8 @@ class MajestusEngine(ABC):
         #   == Object Lists == #
         ##  Interactable Entities   ##
         self.npcs = npcs
-        
+        self.shop_items = shop_items
+
         ##  Enemies to Load ##
         self.enemies = enemies
 
@@ -261,7 +265,7 @@ class MajestusEngine(ABC):
     === Auxiliary Functions ===
     """
     def display_text(self, text = "", icon = None, box = 4,
-                     play_sound = True, char_sound = None):
+                     play_sound = True, char_sound = "text_2.wav"):
         """
         Display texts
         """
@@ -656,7 +660,7 @@ class MajestusEngine(ABC):
         print("Enemies: " + str(len(self.loaded_enemies)) + "\n" + str(self.loaded_enemies), end="\n\n")
         print("Weapons:" + str(len(self.weapons)) + "\n" + str(self.weapons), end="\n\n")
 
-    def draw(self, surf) -> None:
+    def draw(self, surf, draw_block_clollision = False) -> None:
         # self.check_memory()
 
         #   Floor   #
@@ -682,11 +686,15 @@ class MajestusEngine(ABC):
 
         # === Blocks === #
         for b in self.blocks:
-            b.draw(surf)
+            b.draw(surf, drawBox = draw_block_clollision)
 
         # === NPCs === #
         for n in self.npcs:
             n.draw(surf)
+
+        if self.shop_items:
+            for s in self.shop_items:
+                s.draw(surf)
 
         # === Drops === #
         for d in self.drops:
@@ -707,6 +715,8 @@ class MajestusEngine(ABC):
         if self.shopping:
             if not self.speaking:
                 self.shop_hud.draw(surf)
+            self.highlighter.draw(surf)
+
         else:
             self.hud.draw(surf, self.player)
             if self.draw_boss_health:
@@ -748,11 +758,42 @@ class MajestusEngine(ABC):
             self.weapons.append(self.player.getHook())
             self.player.hook = None
 
+    def handle_buy(self) -> None:
+        """This function assumes 4 items"""
+        num_items = len(self.shop_items)
 
+        for i in range(num_items):
+            if self.highlighter.position[0] == self.shop_items[i].position[0]:
+                text = self.shop_items[i].interact(buy=True)
+                self.selected_item = self.shop_items[i]
+                self.display_text(text, box=2, char_sound = self.shop_keeper.get_char_sound())
+                return
+            
+    def handle_info(self) -> None:
+        num_items = len(self.shop_items)
+        
+        for i in range(num_items):
+            if self.highlighter.position[0] == self.shop_items[i].position[0]:
+                text = self.shop_items[i].interact(info=True)
+                self.display_text(text, box=2, play_sound=False, char_sound = self.shop_keeper.get_char_sound())
+    
     def handle_shop(self) -> None:
         """Shopping Routine"""
+        # === Buy an Item === #
+        if self.selected_item != None and self.prompt_result:
+            # Obtain the item
+            text = self.selected_item.buy()
+            self.display_text(text, box=2)
+
+            # Reset
+            self.prompt_result = False
+            self.selected_item = None
+
+            return
+
+
+        # === Quit Shopping === #
         if EM.performAction("element"):
-            # === Quit Shopping === #
             self.display_text(self.shop_keeper.get_exit_text(), box = 2,
                               play_sound=False, char_sound = self.shop_keeper.get_char_sound())
             self.shopping = False
@@ -761,25 +802,27 @@ class MajestusEngine(ABC):
             self.shop_hud = None
 
         elif EM.performAction("interact"):
-            print("Buy?")
-            return
-            self.buyRoutine()
+            self.handle_buy()
             
         elif EM.performAction("shoot"):
-            print("Show some info")
-            return
-            self.showInfo()
+            self.handle_info()
 
         elif EM.getCursorReady():
+            # === Move Right === #
             if ACTIONS["right"]:
+                # == Move to space 4 == #
                 if self.highlighter.position[0] == 16*7:
                     EM.buffCursor()
                     self.play_sound("pause_cursor.wav")
                     self.highlighter.position[0] = 16*11
+
+                # == Move to space 2 == #
                 elif self.highlighter.position[0] == 16*4:
                     EM.buffCursor()
                     self.play_sound("pause_cursor.wav")
                     self.highlighter.position[0] = 16*7
+
+                # == Move to space 3 == #
                 elif self.highlighter.position[0] == 16*11:
                     EM.buffCursor()
                     self.play_sound("pause_cursor.wav")
@@ -823,7 +866,7 @@ class MajestusEngine(ABC):
                     if n.id == "shop":
                         self.shopping = True
                         self.shop_keeper = n
-                        self.highlighter = Highlight(vec(0,0))
+                        self.highlighter = Highlight(vec(16*4,16*4))
                         self.shop_hud = ShopDisplay(vec(16*4 - 8, 16*6))
                     
                     return
@@ -1018,6 +1061,11 @@ class MajestusEngine(ABC):
         #   NPCs    #
         for n in self.npcs:
             n.update(seconds)
+
+        # Shop Display #
+        if self.shop_items:
+            for s in self.shop_items:
+                s.update(seconds)
 
         #   Drops   #
         for d in self.drops:

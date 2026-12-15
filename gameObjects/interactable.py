@@ -2,13 +2,17 @@ from . import Drawable, Animated, QuestIcon, IconManager, InteractIcon, HudManag
 from utils import SpriteManager, SCALE, RESOLUTION, vec, rectAdd, SoundManager, SPEECH, ICON, INV, FLAGS
 import pygame
 
+from random import randint
+
+
 class Interactable(Animated):
     """
     Interactable objects with an additional collision rect for interaction w/ player
     """
 
     def __init__(self, position = vec(0,0), fileName="", offset=None, mobster = False, nFrames = 6, fps = 8, icon = None):
-        super().__init__(position, fileName, offset)
+        super().__init__(position, fileName, offset,
+                         nFrames = nFrames, fps = fps)
         self.nFrames = nFrames
         self.fps = fps
         self.interacted = False
@@ -104,6 +108,17 @@ class DarkCloak(ShopKeep):
         super().__init__(position, "npc_boner.png", (0,0), nFrames=6,
                          text=text, icon=(0,1))
 
+    def get_text(self):
+        if not FLAGS[10]: FLAGS[10] = True 
+        if FLAGS[10]:
+            r = randint(1,2)
+            if r == 1:
+                return SPEECH["wavering_shop_1"]
+            elif r == 2:
+                return SPEECH["wavering_shop_2"]
+
+        return super().get_text()
+    
     def get_char_sound(self):
         return "skeleton_1.wav"
     
@@ -442,64 +457,136 @@ class GreenHeart(Interactable):
 
     
 class ShopItem(Interactable):
-    def __init__(self, position=vec(0, 0), fileName="", offset=None, animate = False, row = 0, nFrames=6, fps=8, display = False):
+    def __init__(self, position=vec(0, 0), fileName="",
+                 offset=None, animate = False, row = 0, nFrames=6,
+                 fps=4, display = False):
         super().__init__(position, fileName, offset, nFrames=nFrames, fps=fps)
         self.display = display
         self.animate = animate
         self.row = row
 
+    def get_buy_text(self):
+        return "Placeholder\n"
 
+    def get_info_text(self):
+        return "Placeholder\n"
+    
+    def interact(self, buy = False, info = False) -> str:
+        if buy:
+            return self.get_buy_text()
+        elif info:
+            return self.get_info_text()
+
+class Beer(ShopItem):
+    """
+    Potion in the shop
+    """
+    def __init__(self, position=vec(0,0), display = False):
+        super().__init__(position, "shop_items.png", (0,2), animate=True,
+                         nFrames=4, display=display,
+                         row=2)
+
+    def get_interaction_rect(self):
+        return pygame.Rect((self.position[0]-2, self.position[1]), (20, 20))
+
+    def get_info_text(self):
+        return "That's a drink brewed locally in\n%rScorching Fields% .$$\nYou'll move slower, but you'll feel\na whole lot stronger.$$\nThing is, you need an %rID%  \nto buy it...\n"
+
+    def get_buy_text(self):
+        if not INV["id"]:
+            return "May I see your %rID%  please?$$\n..................$$\nSorry, but I can't sell you a drink\nif you don't have an %rID% .\n"
+    
 class Potion(ShopItem):
     """
     Potion in the shop
     """
     def __init__(self, position=vec(0,0), display = False):
-        super().__init__(position, "shop_items.png", (0,0), animate=True, nFrames=4, fps=8, display=display)
+        super().__init__(position, "shop_items.png", (0,0), animate=True,
+                         nFrames=4, display=display)
 
     def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 20))
+
+    def get_info_text(self):
+        return "That's %rJeemer Juice% .&&\nSmells a lot like cherries.$$\n\nWashington would be proud.\n"
     
-    def interact(self, engine):
-        ##Displays in the shop
-        if self.display:
-            engine.displayText("A small potion.&&\nSmells like cherries.\nWashington would be proud.\n")
-            return
+    def get_buy_text(self):
+        if INV["potion"] >= 9:
+            return "Dang, how many of those\ndo you need, man?$$\nSorry, but I'm gonna save some\nfor someone who actually has\nroom in their pockets.\n"
         
+        return "Y/NEverybody loves these, man.$$\nIt's only %g5 bucks%  for\none %rJeemer Juice% .\n"
+
+    def buy(self):
         if INV["money"] < 5:
-            engine.displayText("Not enough cash...&&\n")
-        elif INV["potion"] <= 8:
-            engine.displayText("Y/NSmall potion for 5 bucks?")
-            engine.selectedItem = "potion"
+            return "Nope, not enough %gbucks% ."
+
+        INV["money"] -= 5
+        INV["potion"] += 1
+
+        return "You bought some %rJeemer Juice% !&&\nDrink it from the [ITM]\nrow in the pause menu!\n"
+    
+    # def interact(self):
+    #     return
+    #     ##Displays in the shop
+    #     if self.display:
+    #         engine.displayText("A small potion.&&\nSmells like cherries.\nWashington would be proud.\n")
+    #         return
         
-        else:
-            engine.displayText("Sorry, but you can't carry\nany more of those.\n")
+    #     if INV["money"] < 5:
+    #         engine.displayText("Not enough cash...&&\n")
+    #     elif INV["potion"] <= 8:
+    #         engine.displayText("Y/NSmall potion for 5 bucks?")
+    #         engine.selectedItem = "potion"
+        
+    #     else:
+    #         engine.displayText("Sorry, but you can't carry\nany more of those.\n")
 
 class Smoothie(ShopItem):
     """
     Delectable Smoothie!
     """
     def __init__(self, position=vec(0,0), display = False):
-        super().__init__(position, "shop_items.png", (0,1), animate=True, row=1, nFrames=4, fps=8, display=display)
+        super().__init__(position, "shop_items.png", (0,1), animate=True,
+                         row=1, nFrames=4, display=display)
     
     def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
-    
-    def interact(self, engine):
-        if self.display:
-            engine.displayText("A delectable smoothie!\nStraw lickin' good!\n")
-            return
-        if INV["money"] < 20:
-            engine.displayText("A smoothie! Don't you\nwish you had 20 bucks?\n")
-        elif INV["smoothie"] <= 8:
-            engine.displayText("Y/N20 bucks for a smoothie?\n")
-            engine.selectedItem = "smoothie"
+
+    def get_info_text(self):
+        return "That's a delectable smoothie!\n(trademarked, of course).$$\nIt's straw lickin' good,\nand it'll make you feel\nfive points stronger!\n"
+
+    def get_buy_text(self):
+        if INV["smoothie"] >= 9:
+            return "Hey, you shouldn't go carrying\ntoo many of these!$$\nThey could end up going bad!\n"
         
-        else:
-            engine.displayText("Sorry, but you can't carry\nany more of those.\n")
+        return "Y/NFor a %bsmoothie%  it'll be\n%g20 bucks% .\n"
+    
+    def buy(self) -> str:
+        if INV["money"] < 20:
+            return "Sorry, but you don't have\nenough %gbucks%, bud.\n"
+        
+        INV["money"] -= 20
+        INV["smoothie"] += 1
+
+        return "Sweet! A %bdelectable smoothie%!$$\nDrink it from the [ITM]\nrow in the pause menu!$$\nMmmmm! Delicioso!\n"
+    
+    # def interact(self, engine):
+    #     if self.display:
+    #         engine.displayText("A delectable smoothie!\nStraw lickin' good!\n")
+    #         return
+    #     if INV["money"] < 20:
+    #         engine.displayText("A smoothie! Don't you\nwish you had 20 bucks?\n")
+    #     elif INV["smoothie"] <= 8:
+    #         engine.displayText("Y/N20 bucks for a smoothie?\n")
+    #         engine.selectedItem = "smoothie"
+        
+    #     else:
+    #         engine.displayText("Sorry, but you can't carry\nany more of those.\n")
 
 class ShopKey(ShopItem):
     def __init__(self, position=vec(0,0), display = False):
-        super().__init__(position, "drops.png", (0,3), animate=True, row=3, nFrames=4, fps=8, display= display)
+        super().__init__(position, "drops.png", (0,3),
+                         animate=True, row=3, nFrames=4, display= display)
 
     def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
@@ -522,7 +609,8 @@ class Syringe(ShopItem):
     After using it, you can restore your life by injecting your blood back into your body.
     """
     def __init__(self, position = vec(0,0), display = False):
-        super().__init__(position, "Objects.png", (6,2), animate = False, display=display)
+        super().__init__(position, "Objects.png", (6,2),
+                         animate = False, display=display)
     
     def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
@@ -543,19 +631,35 @@ class ChanceEmblem(ShopItem):
     """
     Chance Emblem: Always ensure 1 hp after taking a fatal blow
     """
-    def __init__(self, position):
-        super().__init__(position, "Objects.png", (6,3))
+    def __init__(self, position, display = False):
+        super().__init__(position, "Objects.png", (6,3),
+                         animate = False, display=display)
     
     def get_interaction_rect(self):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
-    
-    def interact(self, engine):
+
+    def get_buy_text(self):
         if INV["chanceEmblem"]:
-            engine.displayText("Sorry, but you already\nown a chance emblem.\n")
-        elif INV["money"] < 60:
-            engine.displayText("This sparkling, gold emblem\nprotects those who wear it.\nCome back when you\nhave 60 bucks.\n")
-        else:
-            engine.displayText("Y/NThis emblem will save you\nfrom death, granting you\na second chance at life\nafter taking fatal damage.\nHow bout it? 60 bucks:\n")
-            engine.selectedItem = "emblem"
+            return "I think I already sold you\none of these, bud.$$\nHas it come in handy?\n"
+        
+        return "Y/NYou want the %yChance Emblem% ?$$\nIt'll run you %g150 bucks% .\n"
+    
+    def get_info_text(self):
+        if INV["chanceEmblem"]:
+            return "How's my old %yChance Emblem%  doing?$$\nIt should make it a bit\ntougher for you to end up\nkickin' the bucket.\n"
+        
+        return "This sparkling, gold emblem will\nsave you from death,$$\ngranting you a second chance at life\nafter taking fatal damage.$$\nIt's expensive, but it's worth it,\nI'm tellin' ya!\n"
+
+    def buy(self) -> str:
+        if INV["chanceEmblem"]:
+            return "Oh, it looks like you already\nhave one.\n"
+
+        if INV["money"] < 150:
+            return "Sorry, but you don't have\nenough %gbucks%, bud.\n"
+        
+        INV["money"] -= 150
+        INV["chanceEmblem"] = True
+
+        return "    You bought the\n    [Chance Emblem]!$$\nYou'll survive any attack\nas long as you're above 1 HP!\n"
             
     

@@ -71,7 +71,7 @@
 3. Delectable Smoothie $70
     - The tastiest drink you can find in Majestus!
     - Restores a whopping 10 health!
-4. Chance Emblem $150 
+4. Chance Emblem $150
 
 ### Western Grotto Shop
 - [Shop Open 1]

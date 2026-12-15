@@ -42,7 +42,10 @@ class PushableBlock(Animated):
 
     def handleCollision(self, other):
         pass
-    
+
+    def draw(self, drawSurf, drawBox = False):
+        super().draw(drawSurf)
+        
     def reset(self):
         self.resetting = True
         SoundManager.getInstance().stopSFX("LA_Rock_Push.wav")

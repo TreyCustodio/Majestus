@@ -148,7 +148,8 @@ class Box:
 
 class TextBox(Box):
     """The default textbox"""
-    def __init__(self, position = vec(0,0), file_name = "TextBox2.png"):
+    def __init__(self, position = vec(2,0), file_name = "TextBox2.png"):
+        """Change position to change where the textbox is displayed"""
         self.position = position
         self.file_name = file_name
         self.image = SpriteManager.getInstance().getSprite(file_name, (4, 0))
@@ -311,14 +312,15 @@ class Char(object):
         else:
             image = Text.FONT.render(char, False, TextEngine.DEFAULT_COLOR)
 
-        #   Add a one-pixel black outline without changing the glyph size
+        #   Add a one-pixel black outline with room for pixels on every edge.
         outline = Text.FONT.render(char, False, (0, 0, 0))
-        outlined_image = pygame.Surface(image.get_size(), pygame.SRCALPHA)
+        width, height = image.get_size()
+        outlined_image = pygame.Surface((width + 2, height + 2), pygame.SRCALPHA)
         for offset_x in (-1, 0, 1):
             for offset_y in (-1, 0, 1):
                 if offset_x != 0 or offset_y != 0:
-                    outlined_image.blit(outline, (offset_x, offset_y))
-        outlined_image.blit(image, (0, 0))
+                    outlined_image.blit(outline, (1 + offset_x, 1 + offset_y))
+        outlined_image.blit(image, (1, 1))
 
         return outlined_image
     
@@ -552,6 +554,25 @@ class Text(object):
     INSTANT = False
 
 
+class PromptSelecter(object):
+    def __init__(self):
+        self.initialized = False
+        self.result = False
+        self.highlighter = None
+
+    def init(self):
+        self.set_highlighter()
+
+    def reset(self):
+        self.highlighter = None
+        self.result = False
+        self.initialized = False
+
+    def set_highlighter(self):
+        self.highlighter = Highlight((16*6 - 8, 16*5 + 10), flag = 2)
+        
+PROMPT_SELECTOR = PromptSelecter()
+
 class TextEngine(object):
     """
     ------------------- PURPOSE ----------------------------
@@ -600,18 +621,20 @@ class TextEngine(object):
     fine as is as long as I set DIALOGUE = [] in reset().
     """
 
+
     #   Initialization Data   #
-    DIALOGUE = []     # Dialogue Matrix
-    TYPE = 0            # Box type
-    PROMPT = False      # Is there a Y/N prompt?
-    ICON = None         # Icon Image
-    BOX = None          # Box Image
-    DISPLAY_POS = vec(4, 12) # The text display pos relevant to the box
+    DIALOGUE = []               # Dialogue Matrix
+    TYPE = 0                    # Box type
+    PROMPT = False              # Is there a Y/N prompt?
+    PROMPT_RESULT = False       # Prompt boolean
+    ICON = None                 # Icon Image
+    BOX = None                  # Box Image
+    DISPLAY_POS = vec(4, 12)    # The text display pos relevant to the box
 
 
     #   Character Display   #
-    BACKGROUND = None # Optional background (white space) do display under the chars
-    SPACING = 8        # num of pixels to seperate each char image by
+    BACKGROUND = None   # Optional background (white space) do display under the chars
+    SPACING = 8         # num of pixels to seperate each char image by
     BUFFER = -0.2       # timer that drives the buffer time between each character that is displayed
     CURRENT_LINE = 0    # the current line to examine for displayChars()
     CURRENT_INDEX = 0   # the current index to examine for displayChars()
@@ -622,6 +645,10 @@ class TextEngine(object):
     SOUND_TICK = 0
     OBJECTS = []       # Additional surfaces to be drawn over the text box
     BUFFING = True
+
+    # Prompt Control #
+    CHOOSING = False
+
 
     #   States that drive the draw routine  #
     IDLE = True
@@ -666,12 +693,19 @@ class TextEngine(object):
 
         TextEngine.OBJECTS = []       # Additional surfaces to be drawn over the text box
 
+        # Choosing #
+        TextEngine.CHOOSING = False
+        PROMPT_SELECTOR.reset()
+
         
 
     """
     Some auxillary / getter functions
     """
 
+    def get_prompt_result():
+        return PROMPT_SELECTOR.result
+    
     def finished():
         """Is the current dialogue routine finished? Ready to switch states if so."""
         return TextEngine.STATES["done"]
@@ -694,6 +728,10 @@ class TextEngine(object):
     def clearing():
         """Has a '$$' triggered a clearing sequence?"""
         return TextEngine.STATES["$$"]
+
+    def choosing():
+        """Waiting for the player to choose yes or no during a prompt"""
+        return TextEngine.CHOOSING
     
     def backgroundBool():
         """Deprecated ???"""
@@ -702,6 +740,7 @@ class TextEngine(object):
     def setBackgroundBool():
         """Deprecated ???"""
         return
+
     
 
 
@@ -721,6 +760,9 @@ class TextEngine(object):
         1 -> Small boxes; 2 -> Default Boxes; 3 -> Signposts; 4 -> Invisible / Journal / Cutscene
         5 -> ???;
         """
+        if not PROMPT_SELECTOR.initialized:
+            PROMPT_SELECTOR.init()
+
         Text.SOUND = char_sound
 
         #   Begin the startup Animation #
@@ -733,7 +775,7 @@ class TextEngine(object):
             # SpriteManager.getInstance().getSprite("TextBox2.png", (0,0))
 
             TextEngine.BOX = pygame.Surface(TextEngine.BACKGROUND.get_size(), SRCALPHA)
-            cube = Cube(vec(116, 60))
+            cube = Cube(vec(144, 60) + TextEngine.BACKGROUND.position)
             cube.set_state(cube_state)
 
             TextEngine.OBJECTS = [cube]
@@ -877,7 +919,7 @@ class TextEngine(object):
         #   Otherwise we always draw the box    #
         ##   Draw the Background first   #
         TextEngine.BACKGROUND.draw(screen)
-        screen.blit(TextEngine.BOX, vec(0,0))
+        screen.blit(TextEngine.BOX, vec(4,0))
 
         ##  Draw any additional surfaces    #
         for s in TextEngine.OBJECTS:
@@ -886,9 +928,17 @@ class TextEngine(object):
         #   (Case 1) We're closing, so we do nothing else
         if TextEngine.closing():
             return
-            
+
+        if TextEngine.choosing():
+            screen.blit(SpriteManager.getInstance().getSprite("TextBox2.png", (0,4)), vec(boxPos[0] + 30, boxPos[1] + 56) - Drawable.CAMERA_OFFSET)
+            PROMPT_SELECTOR.highlighter.draw(screen)
+            pass
+
         #   (Case 2) We're at the end of the dialogue or awaiting input
         if TextEngine.atEnd() or TextEngine.waiting():
+            # Draw the prompt #
+            
+
             #   Display the input icon  #
             TextEngine.drawCursor(screen)
             
@@ -1099,6 +1149,23 @@ class TextEngine(object):
     def handleEvent():
         if TextEngine.starting():
             return
+
+        # === Prompt Selection === #
+        if TextEngine.choosing():
+            if ACTIONS["right"] and PROMPT_SELECTOR.result == False:
+                PROMPT_SELECTOR.result = True
+                PROMPT_SELECTOR.highlighter.position = vec(PROMPT_SELECTOR.highlighter.position[0]+88, PROMPT_SELECTOR.highlighter.position[1])
+                playSfx("choice_1.wav")
+            
+            elif ACTIONS["left"] and PROMPT_SELECTOR.result == True:
+                PROMPT_SELECTOR.result = False
+                PROMPT_SELECTOR.highlighter.position = vec(PROMPT_SELECTOR.highlighter.position[0]-88, PROMPT_SELECTOR.highlighter.position[1])
+                playSfx("choice_2.wav")
+
+            elif EventManager.getInstance().performAction("interact"):
+                TextEngine.close()
+                TextEngine.CHOOSING = False
+            return
         
         #   (Case x) Waiting for Input  #
         if TextEngine.waiting():
@@ -1108,8 +1175,11 @@ class TextEngine(object):
 
                 ##  Trigger shutdown sequence if at the end  ##
                 if TextEngine.atEnd():
-                    
-                    TextEngine.close()
+                    if TextEngine.PROMPT:
+                        TextEngine.CHOOSING = True
+                        return
+                    else:
+                        TextEngine.close()
 
                 ##  Clear the box if clearing   ##
                 elif TextEngine.clearing():
@@ -1180,6 +1250,8 @@ class TextEngine(object):
 
 
 
+        if TextEngine.choosing():
+            PROMPT_SELECTOR.highlighter.update(seconds)
 
         #   (Case 2) Closing    #
         if TextEngine.closing():
@@ -1298,6 +1370,8 @@ class TextEngine(object):
 
         #   (Case x) Other Animations   #
         else:
+            
+            
             #   Update Objects  #
             if not TextEngine.BUFFING:
                 for o in TextEngine.OBJECTS:

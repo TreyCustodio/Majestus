@@ -38,7 +38,7 @@ class IBlock(Block):
     def getCollisionRect(self):
         return pygame.Rect(self.position, (self.width, self.height))
     
-    def draw(self, drawSurface, drawBox = True):
+    def draw(self, drawSurface, drawBox = False):
         super().draw(drawSurface, drawBox)
     
 
@@ -117,8 +117,8 @@ class Trigger(IBlock):
         self.door = door
         self.text = text
     
-    def draw(self, drawSurface):
-        super().draw(drawSurface)
+    def draw(self, drawSurface, drawBox):
+        super().draw(drawSurface, drawBox)
 
     def getCollisionRect(self):
         if self.door == 0 or self.door == 2 or self.door == 10 or self.door == 12 or self.door == 20 or self.door == 22:

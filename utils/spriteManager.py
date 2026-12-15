@@ -73,7 +73,7 @@ class SpriteManager(object):
 
 
                        #   Text Images #
-                       "cube.png":(12,12)
+                       "cube.png":(14,12)
       }
       
       # A default sprite size

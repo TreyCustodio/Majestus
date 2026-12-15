@@ -132,7 +132,7 @@ class Heart(Drop):
     
     def interact(self, player):
         if not self.interacted:
-            # SoundManager.getInstance().playLowSFX("solve.wav", volume = 0.3)
+            SoundManager.getInstance().playSFX("heart_1.wav")
             self.interacted = True
             if player.hp < INV["max_hp"]:
                 player.hp += 1
@@ -151,7 +151,7 @@ class BigHeart(Drop):
     
     def interact(self, player):
         if not self.interacted:
-            # SoundManager.getInstance().playSFX("solve.wav")
+            SoundManager.getInstance().playSFX("heart_1.wav")
             self.interacted = True
             if player.hp < INV["max_hp"]:
                 player.hp += 5
@@ -169,7 +169,7 @@ class Buck(Drop):
     
     def interact(self, player):
         if not self.interacted:
-            SoundManager.getInstance().playLowSFX("buck.wav")
+            SoundManager.getInstance().playSFX("buck_1.wav")
             self.interacted = True
             if INV["money"] < INV["wallet"]:
                 INV["money"] += 1
@@ -186,7 +186,7 @@ class Buck_R(Drop):
     
     def interact(self, player):
         if not self.interacted:
-            # SoundManager.getInstance().playSFX("buck.wav")
+            SoundManager.getInstance().playSFX("buck_1.wav")
             self.interacted = True
             if INV["money"] < INV["wallet"]:
                 INV["money"] += 10
@@ -203,7 +203,7 @@ class Buck_B(Drop):
     
     def interact(self, player):
         if not self.interacted:
-            # SoundManager.getInstance().playSFX("buck.wav")
+            SoundManager.getInstance().playSFX("buck_1.wav")
             self.interacted = True
             if INV["money"] < INV["wallet"]:
                 INV["money"] += 5

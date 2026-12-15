@@ -139,7 +139,7 @@ class Wavering_2(MajestusEngine):
         elif trigger_id == 2:
             self.transport(Wavering_3, vec(16*9, 16*18), keepBGM=True)
         elif trigger_id == 3:
-            self.transport(Wavering_Shop, position_int=0, keepBGM=False)
+            self.transport(Wavering_Shop, position_int=0, keepBGM=True)
         elif trigger_id == 4:
             self.transport(Wavering_Farm, position_int=3, keepBGM=True)
 
@@ -221,7 +221,14 @@ class Wavering_Shop(MajestusEngine):
                          bgm="03",
 
                          room_dir="tut_shop",
-                         roomId=6
+                         roomId=6,
+
+                         shop_items= [
+                            Beer(vec(16*4, 16*4), display=True),
+                            Potion(vec(16*7, 16*4), display=True),
+                            Smoothie(vec(16*11, 16*4), display= True),
+                            ChanceEmblem(vec(16*14, 16*4), display = True),
+                         ]
                         )
 
         self.doors = [0]
@@ -231,7 +238,7 @@ class Wavering_Shop(MajestusEngine):
 
     def load_blocks(self):
         self.blocks = self.triggers + self.blocks
-        self.createVertical()
+        self.createSquare()
         for i in range(3,10):
             self.blocks.append(IBlock(vec(16*i, 16*4)))
             self.blocks.append(IBlock(vec(16*i + (16*7), 16*4)))

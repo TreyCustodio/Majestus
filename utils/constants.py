@@ -348,6 +348,7 @@ EQUIPPED = {
     #0 -> Flash step, #1 -> Ice Cleats, #2 -> Thunder Hook, #3 -> Wind Shield
     
     "room":0,
+
     #0 -> regular, 1 -> fire, 2 -> ice, 3- -> thunder, 4-> wind, 5-> super, 6-> hyper
     "area":0,
 
@@ -359,49 +360,52 @@ The Player's inventory
 """
 INV = {
 
-    ##Health, elements, arrows, currency
+    # == Health, Ammo, and Currency == #
     "max_hp": 3,
-    "shoot": True,
-    "hasBombo": True,
-    "fire": True,
-    "clap": True,
-    "slash": True,
-    "cleats": True,
+    "wallet": 200,
+    "money": 200,
     "maxBombo": bombos,
     "bombo": bombos,
     "flameShard": 0,
     "frostShard": 0,
     "boltShard": 0,
     "galeShard": 0,
+
+    # == Attacks == #
+    "shoot": True,
+    "hasBombo": True,
+    "fire": True,
+    "clap": True,
+    "slash": True,
+    "cleats": True,
     
-    ##Maps
+    # == Maps == #
     "map0":True,
     "map1":False,
     "map2":False,
     "map3":False,
     "map4":False,
 
-    ##Consumables and key items
-    "plant": 1,
-    "chanceEmblem": True,
-    "lavaBoots": True,
-    
+    # == Consumables == #
     "syringe": True,
-    "potion": 9,
-    "smoothie": 9,
-    "beer": 9,
-    "joint":9,
-    "speed":9,
-    "wallet": 99,
-    "money": 0,
+    "potion": 0,
+    "smoothie": 0,
+    "beer": 0,
+    "joint":0,
+    "speed":0,
     "keys": 0,
 
-    ##Upgrades
+    # == Elemental Upgrades == #
     "flameCost": 20,
     "frostCost": 20,
     "boltCost": 20,
     "galeCost": 20,
 
+    # == Key Items == #
+    "id": False,
+    "plant": 1,
+    "chanceEmblem": False,
+    "lavaBoots": True,
 }
 
 
@@ -1134,8 +1138,11 @@ to bash some heads in.\n",
 
 
 "wavering_shop_1":
-"Well,&& anyway...$$\n"
-"What can I get ya today?\n",
+"Hey, what's up, bud?$$\nWhat can I get for ya today?\n",
+
+"wavering_shop_2":
+"Another day, another %gdollar% !$$\nOr in your case, another monster\nto hunt down, am I right?$$\nSo, what can I get ya?\n",
+
 
 "null":
 "Nothing to see here.\n"

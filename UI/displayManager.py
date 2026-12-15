@@ -190,7 +190,7 @@ class DisplayManager(object):
             else:
                 ##  Evaluate Prompts    ##
                 if "Y/N" in self.game.text:
-                    self.game.promptResult = self.textEngine.promptResult
+                    self.game.prompt_result = TextEngine.get_prompt_result()
                 
                 ##  Reset gameEngine's text states  ##
                 self.game.stop_dialogue()
