@@ -91,30 +91,31 @@
 4. Wallet $100 -> Jeemer Juice $10
 
 
-### Jeemer Town Shop
-- Shopkeeper was a ghost hunter
-- Sells consumables and some of his prized possessions
+### Chapel Hall Shop 1 - Jeemer Town General Store
 1. Jeemer Juice $10
 2. Delectable Smoothie $70
 3. Beer $50
 4. Can o' Speed $120
 
-5. Shopkeeper's Flute $250
+### Chapel Hall Shop 2 - Ghastly Goods
+- Shopkeeper was a ghost hunter
+- Sells consumables and some of his prized possessions
+1. Shopkeeper's Flute $250
     - A mysterious flute I found while hunting ghosts
     - with my vacuum cleaner back in the day.
     - If you play it, it summons the soul of the
     - very first shopkeeper to live in Majestus.
     - He will take you to any shop that you have
     - previously visited in the blink of an eye!
-6. Jeemer Wallet $100
-7. Syringe $100
+2. Spooky Wallet $100
+3. Syringe $100
     - It's an old syringe I stole from one of my
     - Doctor buddies.
     - He was cool with it.
     - If you're feeling risky, you can purposely
     - Drain your blood to reduce your health.
     - But why would you ever want to do that...?
-8. Ghost Slayer $325
+4. Ghost Slayer $325
     - A powerful ranged weapon that I created myself
     - To help me turn the haunters into the hunted!
     - Any Phantom who steps into this beam of light

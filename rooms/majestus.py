@@ -27,6 +27,7 @@ class Intro_Cut(AbstractEngine):
             """
             self.dead = False
             self.fading = False
+            self.char_sound = "text_2.wav"
 
             AE.initializeIntro(self)
             self.textInt = 0

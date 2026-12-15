@@ -18,7 +18,7 @@ import numpy as np
 import os
 
 
-def playSfx(effect="", low = False, use_text_channel = True):
+def playSfx(effect="", low = False, use_text_channel = True, use_text_path = True):
     """Here's a useful playSfx() function"""
     if low:
         SoundManager.getInstance().playLowSFX(os.path.join("text", effect), 0.02)
@@ -27,7 +27,11 @@ def playSfx(effect="", low = False, use_text_channel = True):
         if use_text_channel:
             SoundManager.getInstance().play_text(os.path.join("text", effect))
         else:
-            SoundManager.getInstance().playSFX(os.path.join("text", effect))
+            if use_text_path:
+                SoundManager.getInstance().playSFX(os.path.join("text", effect))
+            else:
+                SoundManager.getInstance().playSFX(effect)
+
 
 
 """
@@ -554,24 +558,90 @@ class Text(object):
     INSTANT = False
 
 
-class PromptSelecter(object):
+class PromptSelector(object):
     def __init__(self):
         self.initialized = False
         self.result = False
         self.highlighter = None
+        self.sound_channel = None
+
+        # == States == #
+        self.prompt_finished = False
+
+        # == Animation Info == #
+        self.frame = 0
+        self.animation = None
+        self.animation_timer = 0.0
+        self.animation_finished = False
+        self.fps = 64
 
     def init(self):
         self.set_highlighter()
+        self.initialized = True
+
+    def open(self):
+        self.frame = 5
+        self.animation = "opening"
+        self.animation_timer = 0.0
+        self.animation_finished = False
+
+    def close(self):
+        self.frame = 0
+        self.animation = "closing"
+        self.animation_timer = 0.0
+        self.prompt_finished = True
+        self.animation_finished = False
+
+    def finish_close(self):
+        self.prompt_finished = False
+
+    def update(self, seconds):
+        if self.animation is None:
+            return
+
+        if self.prompt_finished:
+            if not SoundManager.getInstance().sfx_channel.get_busy():
+                self.finish_close()
+            else:
+                return
+        
+
+        self.animation_timer += seconds
+        frame_duration = 1 / self.fps
+        while self.animation_timer >= frame_duration:
+            self.animation_timer -= frame_duration
+            if self.animation == "opening":
+                self.frame -= 1
+                if self.frame == 0:
+                    self.animation = None
+                    self.animation_finished = True
+                    break
+            else:
+                self.frame += 1
+                if self.frame == 5:
+                    self.animation = None
+                    self.animation_finished = True
+                    TextEngine.close()
+                    TextEngine.CHOOSING = False
+                    break
+
+    def is_open(self):
+        return self.animation_finished and self.animation is None and self.frame == 0
 
     def reset(self):
         self.highlighter = None
         self.result = False
         self.initialized = False
+        self.frame = 0
+        self.animation = None
+        self.animation_timer = 0.0
+        self.animation_finished = False
+        self.prompt_finished = False
 
     def set_highlighter(self):
         self.highlighter = Highlight((16*6 - 8, 16*5 + 10), flag = 2)
         
-PROMPT_SELECTOR = PromptSelecter()
+PROMPT_SELECTOR = PromptSelector()
 
 class TextEngine(object):
     """
@@ -925,22 +995,23 @@ class TextEngine(object):
         for s in TextEngine.OBJECTS:
             s.draw(screen)
 
-        #   (Case 1) We're closing, so we do nothing else
+        # === Draw the Closign Animation === #
         if TextEngine.closing():
             return
 
+        # === Draw the Prompt Selector === #
         if TextEngine.choosing():
-            screen.blit(SpriteManager.getInstance().getSprite("TextBox2.png", (0,4)), vec(boxPos[0] + 30, boxPos[1] + 56) - Drawable.CAMERA_OFFSET)
-            PROMPT_SELECTOR.highlighter.draw(screen)
-            pass
+            screen.blit(SpriteManager.getInstance().getSprite("TextBox2.png", (PROMPT_SELECTOR.frame,4)), vec(boxPos[0] + 30, boxPos[1] + 56) - Drawable.CAMERA_OFFSET)
+            if PROMPT_SELECTOR.animation_finished:
+                PROMPT_SELECTOR.highlighter.draw(screen)
+            if PROMPT_SELECTOR.animation is not None:
+                return
 
-        #   (Case 2) We're at the end of the dialogue or awaiting input
+        #   We're at the end of the dialogue or awaiting input
         if TextEngine.atEnd() or TextEngine.waiting():
-            # Draw the prompt #
-            
-
             #   Display the input icon  #
-            TextEngine.drawCursor(screen)
+            if not TextEngine.choosing():
+                TextEngine.drawCursor(screen)
             
             #   And there's no more chars to display for now, so we return  #
             return
@@ -1132,12 +1203,13 @@ class TextEngine(object):
     Handling Events
     """
 
-    def close():
+    def close(play_sound = True):
         ### Reset the Display Pos   ###
         TextEngine.DISPLAY_POS = vec(4, -4) # y is 0 because the \n will increment it during parsing
         
         ### Play the continue sfx   ###
-        playSfx("text_close1.wav", use_text_channel=False)
+        if play_sound and not TextEngine.PROMPT:
+            playSfx("text_close1.wav", use_text_channel=False)
 
         ### Reset relevant states   ###
         TextEngine.STATES["ready_to_continue"] = False
@@ -1162,9 +1234,11 @@ class TextEngine(object):
                 PROMPT_SELECTOR.highlighter.position = vec(PROMPT_SELECTOR.highlighter.position[0]-88, PROMPT_SELECTOR.highlighter.position[1])
                 playSfx("choice_2.wav")
 
-            elif EventManager.getInstance().performAction("interact"):
-                TextEngine.close()
-                TextEngine.CHOOSING = False
+            elif (PROMPT_SELECTOR.is_open()
+                  and EventManager.getInstance().performAction("interact")):
+                if PROMPT_SELECTOR.result:
+                    playSfx("buck_2.wav", use_text_channel=False, use_text_path=False)
+                PROMPT_SELECTOR.close()
             return
         
         #   (Case x) Waiting for Input  #
@@ -1177,6 +1251,7 @@ class TextEngine(object):
                 if TextEngine.atEnd():
                     if TextEngine.PROMPT:
                         TextEngine.CHOOSING = True
+                        PROMPT_SELECTOR.open()
                         return
                     else:
                         TextEngine.close()
@@ -1251,6 +1326,7 @@ class TextEngine(object):
 
 
         if TextEngine.choosing():
+            PROMPT_SELECTOR.update(seconds)
             PROMPT_SELECTOR.highlighter.update(seconds)
 
         #   (Case 2) Closing    #

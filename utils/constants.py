@@ -362,8 +362,8 @@ INV = {
 
     # == Health, Ammo, and Currency == #
     "max_hp": 3,
-    "wallet": 200,
-    "money": 200,
+    "wallet": 100,
+    "money": 0,
     "maxBombo": bombos,
     "bombo": bombos,
     "flameShard": 0,

@@ -99,8 +99,6 @@ class Wavering_2(MajestusEngine):
     def __init__(self):
         super().__init__(size = vec(608, 208),
                          enemies = [
-                             
-                             
                                     # Slimer_Poison(vec(16*7, 16*5 + 8)),
                                     # Slimer_Poison(vec(16*21, 16*5 + 8)),
                                     # Slimer_Fast(vec(16*14, 16*5 + 8)),
@@ -149,7 +147,41 @@ class Wavering_2(MajestusEngine):
     def load_doors(self):
         self.set_doors("square", 2)
 
+    def update_camera(self, seconds):
+        ## == Get the targeted positions == #
+        screen_width, screen_height = self.camera.getSize()
+        center_target = (self.size[0] - screen_width) // 2
+        center_target_left = center_target + (center_target // 2) + 61
+        center_target_right = (center_target + screen_width) - (center_target // 2) - 16
 
+        right_target = self.size[0] - screen_width
+        player_center_x = self.player.getCenterX()
+
+        # == Check where the player is == #
+        # Left
+        if player_center_x < center_target_left:
+                target_x = 0
+
+        # Right
+        elif player_center_x >= center_target_right:
+            target_x = right_target
+
+        # Center
+        else:
+            target_x = center_target
+        target_y = 0
+
+        blend = self.get_camera_blend(target_x, target_y, seconds, base_rate=4)
+        self.camera.position[0] += (target_x - self.camera.position[0]) * blend
+        self.camera.position[1] += (target_y - self.camera.position[1]) * blend
+
+        # == Lock the camera in place == #
+        if abs(target_x - self.camera.position[0]) < 0.5:
+            self.camera.position[0] = target_x
+        if abs(target_y - self.camera.position[1]) < 0.5:
+            self.camera.position[1] = target_y
+
+        Drawable.updateOffset(self.camera, self.size)
 
 
 
@@ -238,7 +270,7 @@ class Wavering_Shop(MajestusEngine):
 
     def load_blocks(self):
         self.blocks = self.triggers + self.blocks
-        self.createSquare()
+        self.create_shop()
         for i in range(3,10):
             self.blocks.append(IBlock(vec(16*i, 16*4)))
             self.blocks.append(IBlock(vec(16*i + (16*7), 16*4)))

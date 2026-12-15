@@ -1,5 +1,8 @@
 from pygame import Surface, Rect, transform
+
+from gameObjects import GrottoTile
 from gameObjects import *
+
 from .player import *
 from utils import vec, RESOLUTION, INV, get_door_position, get_exit_position
 
@@ -146,13 +149,12 @@ class MajestusEngine(ABC):
         self.camera_blend = -5
 
 
-        # Intro_1 locks the camera to the top of the room after the player
-        # reaches the upper section.
+        # === Camera === #
         self.camera_lock_y = None
+        self.camera_lock_x = None
         self.camera_lock_active = False
         self.camera_lock_transition = False
-        if type(self).__name__ == "Intro_1":
-            self.camera_lock_y = size[1] / 2 - 32
+        
 
 
 
@@ -221,6 +223,9 @@ class MajestusEngine(ABC):
         self.blocks = []
         self.triggers = []
         self.switches = []
+
+        ## Map Elements ##
+        self._tiles = []
 
         ##  Doors   ##
         self.doors = []
@@ -414,6 +419,103 @@ class MajestusEngine(ABC):
             self.loaded_enemies = [self.boss] + self.enemies
         else:
             self.loaded_enemies = self.enemies
+
+    def create_shop(self) -> None:
+        """Testing function: creates the Grotto Shop"""
+        # === Grotto Tiles === #
+
+        # == Corners == #
+        t = [
+            GrottoTile(vec(0,0), tile = "green_corner", row_offset=2),
+        ]
+
+        # == Left Edge == #
+        for i in range(3, int(self.size[1]) // 16 - 3):
+            t += [GrottoTile(vec(0, 16 * i), tile = "outer_tile", orientation="left", row_offset=2)]
+
+            if i % 2 != 0:
+                t += [
+                    GrottoTile(vec(16, 16 * i), tile = "red_top_1", orientation="left", row_offset=2),
+                    GrottoTile(vec(32, 16 * i), tile = "red_bottom_1", orientation="left", row_offset=2),
+                ]
+            else:
+                t += [
+                    GrottoTile(vec(16, 16 * i), tile = "green_top_1", orientation="left", row_offset=2),
+                    GrottoTile(vec(32, 16 * i), tile = "green_bottom_1", orientation="left", row_offset=2),
+                ]
+
+        # == Right Edge == #
+        for i in range(3, int(self.size[1]) // 16 - 3):
+            t += [GrottoTile(vec(self.size[0] - 16, 16 * i), tile = "outer_tile", orientation="right", row_offset=2)]
+
+            if i % 2 == 0:
+                t += [
+                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "red_top_1", orientation="right", row_offset=2),
+                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "red_bottom_1", orientation="right", row_offset=2),
+                ]
+            else:
+                t += [
+                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "green_top_1", orientation="right", row_offset=2),
+                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "green_bottom_1", orientation="right", row_offset=2),
+                ]
+
+        # == Top Edge == #
+        for i in range(3, int(self.size[0]) // 16 - 3):
+            t += [GrottoTile(vec(16 * i, 0), tile = "outer_tile", row_offset=2)]
+
+            if i % 2 != 0:
+                t += [
+                    GrottoTile(vec(16 * i, 16), tile = "red_top_1",row_offset=2),
+                    GrottoTile(vec(16 * i, 32), tile = "red_bottom_1", row_offset=2),
+                ]
+            else:
+                t += [
+                    GrottoTile(vec(16 * i, 16), tile = "green_top_1",  row_offset=2),
+                    GrottoTile(vec(16 * i, 32), tile = "green_bottom_1", row_offset=2),
+                ]
+
+        # == Bottom Edge == #
+        for i in range(3, int(self.size[0]) // 16 - 3):
+            if i== 8 or i == 9 or i == 10:
+                continue
+
+            t += [GrottoTile(vec(16 * i, self.size[1] - 16), tile = "outer_tile", orientation = "up", row_offset=2)]
+
+            if i % 2 != 0:
+                t += [
+                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "red_top_1", orientation = "up",row_offset=2),
+                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "red_bottom_1",  orientation = "up",row_offset=2),
+                ]
+            else:
+                t += [
+                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "green_top_1",   orientation = "up",row_offset=2),
+                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "green_bottom_1",  orientation = "up",row_offset=2),
+                ]
+     
+        
+        self._tiles += t
+
+        # === Collision Blocks === #
+        ##Left, Right
+        for i in range(1,5):
+            #Left
+            self.blocks.append(IBlock((0, i*16), width=42))
+            self.blocks.append(IBlock((0, i*16 + 16*7), width=42))
+
+            #Right
+            self.blocks.append(IBlock((18*16 - 8 - 18, i*16), width=42))
+            self.blocks.append(IBlock((18*16 - 8 - 18, i*16 + 16*7), width=42))
+            
+        ##Bottom, Top
+        for i in range(8):
+            #Bottom
+            self.blocks.append(IBlock((i*16, 19*10 - 8 - 16), height=42))
+            self.blocks.append(IBlock((i*16 +16*11, 19*10 - 8 - 16), height=42))
+            
+            #Top
+            self.blocks.append(IBlock((i*16, 0), height=42))
+            self.blocks.append(IBlock((i*16 +16*11, 0), height=42))
+        return
 
     def createSquare(self):
         ##Left, Right
@@ -663,15 +765,26 @@ class MajestusEngine(ABC):
     def draw(self, surf, draw_block_clollision = False) -> None:
         # self.check_memory()
 
-        #   Floor   #
-        self.floor.draw(surf)
+        # === Draw Map Elements === #
+        if self._tiles:
+            self.floor.draw(surf)
 
-        #   Ground  #
-        if self.ground:
-            self.ground.draw(surf)
+            for t in self._tiles:
+                t.draw(surf)
 
-        #   Walls   #
-        self.walls.draw(surf)
+            
+        else:
+            #   Floor   #
+            self.floor.draw(surf)
+
+            #   Ground  #
+            if self.ground:
+                self.ground.draw(surf)
+
+            #   Walls   #
+            self.walls.draw(surf)
+
+
 
         # === Additional Drawing Layers === #
         #   Draw Layer 1    #
@@ -1004,12 +1117,6 @@ class MajestusEngine(ABC):
         # self.camera.position[1] = int(self.player.position[1]) + (self.player.get_height() // 2)
 
         # Lock the camera once the player reaches the top room
-        was_camera_lock_active = self.camera_lock_active
-        if (self.camera_lock_y is not None) and (self.player.position[1] <= self.camera_lock_y):
-            self.camera_lock_active = True
-        elif self.camera_lock_active == True:
-            self.camera_lock_active = False
-        self.camera_lock_transition = (self.camera_lock_active != was_camera_lock_active)
         
 
         # Set the target coordinates and blend value
@@ -1019,17 +1126,18 @@ class MajestusEngine(ABC):
         # puzzle at the top of the room.
         # So we set target_x and target_y accordingly.
         if self.camera_lock_active:
-            target_x = 152
-            target_y = 0
+            pass
         else:
             # Set the target coordinates and the blend value
             target_x = int(self.player.position[0]) - (self.camera.getSize()[0] // 2) + 8
             target_y = int(self.player.position[1]) - (self.camera.getSize()[1] // 2)
         
-        blend = (
-            self.get_camera_blend(target_x, target_y, seconds)
-            if self.camera_lock_transition else 1
-        )
+        # blend = (
+        #     self.get_camera_blend(target_x, target_y, seconds)
+        #     if self.camera_lock_transition else 1
+        # )
+
+        blend = self.get_camera_blend(target_x, target_y, seconds, base_rate = 5)
 
         self.camera.position[0] += (target_x - self.camera.position[0]) * blend
         self.camera.position[1] += (target_y - self.camera.position[1]) * blend
@@ -1046,11 +1154,17 @@ class MajestusEngine(ABC):
 
 
     def update(self, seconds, update_enemies = True, update_weapons = True) -> None:
-        #   Floor   #
-        self.floor.update(seconds)
-        
-        #   Walls   #
-        self.walls.update(seconds)
+        # === Animate the Map Elements === #
+        if self._tiles:
+            for t in self._tiles:
+                t.update(seconds)
+
+        else:
+            #   Floor   #
+            self.floor.update(seconds)
+            
+            #   Walls   #
+            self.walls.update(seconds)
         
         #   Draw Layer 1    #
         #   Draw Layer 2    #
@@ -1058,16 +1172,21 @@ class MajestusEngine(ABC):
         #   Draw Layer 4    #
         #   Draw Layer 5    #
         
+
+        # === Npcs === #
         #   NPCs    #
         for n in self.npcs:
             n.update(seconds)
 
+
+        # === Shop === #
         # Shop Display #
         if self.shop_items:
             for s in self.shop_items:
                 s.update(seconds)
 
-        #   Drops   #
+
+        # === Drops === #
         for d in self.drops:
             d.update(seconds)
             if d.disappear:

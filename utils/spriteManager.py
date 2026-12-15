@@ -73,7 +73,10 @@ class SpriteManager(object):
 
 
                        #   Text Images #
-                       "cube.png":(14,12)
+                       "cube.png":(14,12),
+
+                       # === Tilesets === #
+                       join("levels", "_tilesets", "grotto.png"): (16,16)
       }
       
       # A default sprite size
@@ -96,10 +99,13 @@ class SpriteManager(object):
 
 
                        "fire_boner.png", "betaflapper.png",
-                       "blamer.png"
+                       "blamer.png",
                        
                        #   Text Images #
                      #   "cube.png"
+
+                        # == Tilesets == #
+                        join("levels", "_tilesets", "grotto.png")
                        ]
       
       # A list of images that require to be loaded with a color key

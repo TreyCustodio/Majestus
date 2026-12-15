@@ -100,6 +100,11 @@ class Intro_1(ChapelEngine):
         # self.max_enemies = 2
         
         """
+        Camera
+        """
+        # self.camera_lock_y = self.size[1] / 2 - 32
+
+        """
         Puzzle objects
         """
         #Blocks

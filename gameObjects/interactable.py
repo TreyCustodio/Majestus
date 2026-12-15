@@ -479,7 +479,7 @@ class ShopItem(Interactable):
 
 class Beer(ShopItem):
     """
-    Potion in the shop
+    Beer in the shop
     """
     def __init__(self, position=vec(0,0), display = False):
         super().__init__(position, "shop_items.png", (0,2), animate=True,
@@ -514,13 +514,13 @@ class Potion(ShopItem):
         if INV["potion"] >= 9:
             return "Dang, how many of those\ndo you need, man?$$\nSorry, but I'm gonna save some\nfor someone who actually has\nroom in their pockets.\n"
         
-        return "Y/NEverybody loves these, man.$$\nIt's only %g5 bucks%  for\none %rJeemer Juice% .\n"
+        return "Y/NEverybody loves these, man.$$\nIt's only %g10 bucks%  for\none %rJeemer Juice% .\n"
 
     def buy(self):
-        if INV["money"] < 5:
+        if INV["money"] < 10:
             return "Nope, not enough %gbucks% ."
 
-        INV["money"] -= 5
+        INV["money"] -= 10
         INV["potion"] += 1
 
         return "You bought some %rJeemer Juice% !&&\nDrink it from the [ITM]\nrow in the pause menu!\n"
@@ -642,6 +642,7 @@ class ChanceEmblem(ShopItem):
         if INV["chanceEmblem"]:
             return "I think I already sold you\none of these, bud.$$\nHas it come in handy?\n"
         
+        
         return "Y/NYou want the %yChance Emblem% ?$$\nIt'll run you %g150 bucks% .\n"
     
     def get_info_text(self):
@@ -654,8 +655,7 @@ class ChanceEmblem(ShopItem):
         if INV["chanceEmblem"]:
             return "Oh, it looks like you already\nhave one.\n"
 
-        if INV["money"] < 150:
-            return "Sorry, but you don't have\nenough %gbucks%, bud.\n"
+        
         
         INV["money"] -= 150
         INV["chanceEmblem"] = True

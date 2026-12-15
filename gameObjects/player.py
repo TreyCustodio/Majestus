@@ -25,8 +25,12 @@ class Player(Animated):
         self.speed = 100
         self.row = direction # (0 down), (1 right), (2 up), (3 left)
         self.collisionRect = pygame.Rect((self.position[0]+1,self.position[1]+7),(16,16))
+
+        # === I Frames === #
         self.invincible = False
         self.iframeTimer = 0
+        self.invincibility_time = 1.2
+
         self.idleTimer = 0#Timer used for having the player stand still
         self.idleFrame = 9##Integer used to display flashing idle sprite while charging
         self.targeting = False
@@ -1010,11 +1014,11 @@ class Player(Animated):
         #Update invincibility if needed
         if self.invincible:
             self.iframeTimer += seconds 
-            if self.iframeTimer >= 0.8:
+            if self.iframeTimer >= self.invincibility_time:
                 self.iframeTimer = 0
                 self.invincible = False
 
-            elif self.iframeTimer <= 0.7:
+            elif self.iframeTimer <= 1.1:
                 self.image = SpriteManager.getInstance().getSprite("null.png")
         
         #   Update clap cooldown

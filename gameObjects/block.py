@@ -2,6 +2,8 @@ from . import Drawable, Animated, FireIcon
 from utils import vec, RESOLUTION, COORD, rectAdd, SpriteManager
 import pygame
 
+from os import path
+
 """
 Blocks are static, 16x16, cube-shaped objects
 that impede the player's movement.
@@ -29,7 +31,8 @@ class IBlock(Block):
     """
     Invisible blocks
     """
-    def __init__(self, position = vec(0,0), width = 16, height = 16, popProjectiles = True, vanish = False):
+    def __init__(self, position = vec(0,0), width = 16, height = 16,
+                 popProjectiles = True, vanish = False):
         super().__init__(position, (0,0), vanish)
         self.popProjectiles = popProjectiles
         self.width = width
@@ -41,6 +44,93 @@ class IBlock(Block):
     def draw(self, drawSurface, drawBox = False):
         super().draw(drawSurface, drawBox)
     
+
+# class Tile(object):
+#     return
+
+class GrottoTile(Animated):
+    """
+    Uses the grotto tileset
+    """
+    TILES = {
+        "red_top_1":            (0,0),
+        "red_bottom_1":         (0,1),
+
+        "red_top_2":            (1,0),
+        "red_bottom_2":         (1,1),
+
+        "green_top_2":          (2,0),
+        "green_bottom_2":       (2,1),
+
+        "green_top_1":          (3,0),
+        "green_bottom_1":       (3,1),
+
+        "green_corner":         (4,0),
+        "red_corner":           (5,0),
+
+        "red_corner_water":     (6,0),
+        "green_corner_water":   (7,0),
+
+        "outer_tile":           (8,0)
+    }
+
+
+    def __init__(self, position,
+                 add_collision = True,
+                 tile = "", orientation = "",
+                 row_offset = 0):
+        self.tileset = path.join("levels", "_tilesets", "grotto.png")
+
+        if tile == "":
+            offset = (0,0)
+        else:
+            offset = GrottoTile.TILES[tile]
+
+        self.orientation = orientation
+        self.row_offset = row_offset
+        
+
+        super().__init__(position, fileName = self.tileset, offset=offset)
+        self.offset = offset
+
+    def set_image(self):
+        offset = (self.offset[0], self.offset[1] + self.row_offset)
+
+        # Need to change these values for animation in the future #
+        self.image = SpriteManager.getInstance().getSprite(self.fileName, offset)
+
+        if self.orientation == "":
+            pass
+        elif self.orientation == "left":
+            self.image = pygame.transform.rotate(self.image, 90)
+        elif self.orientation == "up":
+            self.image = pygame.transform.rotate(self.image, 180)
+        elif self.orientation == "right":
+            self.image = pygame.transform.rotate(self.image, 270)
+            
+        
+    def update(self, seconds, motion=False):
+        self.animationTimer += seconds
+        
+        if self.animationTimer > 1 / self.framesPerSecond:
+            
+            if motion:
+                if self.motionTick == 0:
+                    self.motionTick = 1
+                elif self.motionTick == 1:
+                    self.motionTick = 2
+                elif self.motionTick == 2:
+                    self.motionTick = 3
+                elif self.motionTick == 3:
+                    self.motionTick = 0
+
+            self.frame += 1
+            self.frame %= self.nFrames
+            
+            self.animationTimer -= 1 / self.framesPerSecond
+            self.set_image()
+    
+
 
 class Terrain(IBlock):
     def __init__(self, position=vec(0, 0), width=16, height=16, popProjectiles=True, vanish=False, id = ""):
