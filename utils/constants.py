@@ -1133,6 +1133,9 @@ to bash some heads in.\n",
 
 
 
+"wavering_shop_1":
+"Well,&& anyway...$$\n"
+"What can I get ya today?\n",
 
 "null":
 "Nothing to see here.\n"

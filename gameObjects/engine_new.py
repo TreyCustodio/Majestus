@@ -8,6 +8,7 @@ import os
 import re
 import math
 
+EM = EventManager.getInstance()
 
 """
 Helper Classes
@@ -157,9 +158,14 @@ class MajestusEngine(ABC):
         #   == General States ==  #
         self.dead = False
         self.quitting = False
-        self.shopping = False
         self.fighting_boss = False
         self.draw_boss_health = False
+
+        # == Shopping Data == #
+        self.shopping = False
+        self.shop_keeper = None
+        self.highlighter = None
+        self.shop_hud = None
 
         #   == Dialogue States and Objects == #
         self.speaking = False
@@ -169,6 +175,7 @@ class MajestusEngine(ABC):
         self.box_pos = vec(0,0)
         self.cutscene = False
         self.text = ""
+        self.char_sound = "text_2.wav"
 
         #   == Transition States ==   #
         self.readyToTransition = False
@@ -253,9 +260,10 @@ class MajestusEngine(ABC):
     """
     === Auxiliary Functions ===
     """
-    def display_text(self, text = "", icon = None, box = 4):
+    def display_text(self, text = "", icon = None, box = 4,
+                     play_sound = True, char_sound = None):
         """
-        Display text
+        Display texts
         """
         self.player.stop()
         self.player.keyLock()
@@ -263,6 +271,10 @@ class MajestusEngine(ABC):
         self.text = text
         self.boxType = box
         self.icon = icon
+        if self.char_sound:
+            self.char_sound = char_sound
+        if play_sound:
+            self.play_sound("text_open1.wav")
 
     def stop_dialogue(self):
         """
@@ -657,78 +669,77 @@ class MajestusEngine(ABC):
         #   Walls   #
         self.walls.draw(surf)
 
+        # === Additional Drawing Layers === #
         #   Draw Layer 1    #
         #   Draw Layer 2    #
         #   Draw Layer 3    #
         #   Draw Layer 4    #
         #   Draw Layer 5    #
 
-        
-
-        
-
-        #   Switches #
+        # === Switches === #
         for s in self.switches:
             s.draw(surf)
 
-        #   Blocks  #
+        # === Blocks === #
         for b in self.blocks:
             b.draw(surf)
 
-        #   NPCs    #
+        # === NPCs === #
         for n in self.npcs:
             n.draw(surf)
 
-        #   Drops   #
+        # === Drops === #
         for d in self.drops:
             d.draw(surf)
 
-        #   Enemies #
+        # === Enemies === #
         for e in self.loaded_enemies:
             e.draw(surf)
         
-        #   Player's Weapons    #
+        # === Player's Weapons === #
         for w in self.weapons:
             w.draw(surf)
         
-        #   Player  #
+        # === Player === #
         self.player.draw(surf)
 
-        
-
-        #   HUD #
-        self.hud.draw(surf, self.player)
-        if self.draw_boss_health:
-            self.bossHealthbar.draw(surf, self.boss.hp)
+        # === HUD === #
+        if self.shopping:
+            if not self.speaking:
+                self.shop_hud.draw(surf)
+        else:
+            self.hud.draw(surf, self.player)
+            if self.draw_boss_health:
+                self.bossHealthbar.draw(surf, self.boss.hp)
 
     def handle_weapons(self):
         """Check if any of the player is using any of their weapons"""
-        #   Arrow   #
+        # Arrow
         if self.player.bullet != None:
             self.weapons.append(self.player.getBullet())
             self.player.bullet = None
             # self.play_sound("shoot.wav")
 
 
-        #Flames
+        # Flames
         if self.player.sword != None:
             self.weapons.append(self.player.getFlame())
             self.play_sound(self.player.swordSound)
             self.player.sword = None
         
-        #Thunder clap
+        # Thunder clap
         if self.player.clap != None:
             self.weapons.append(self.player.getClap())
             self.play_sound(Clap.SOUND)
             self.player.clap = None
         
-        #Gale slash
+        # Gale slash
         if self.player.slash != None:
             self.weapons.append(self.player.getSlash())
             self.play_sound("plasma_shot.wav")
             self.player.slash = None
         
-        #Blizzard
+        # Blizzard
         if self.player.blizzard != None and self.player.blizzard not in self.weapons:
             self.weapons.append(self.player.getBlizzard())
             #self.play_sound("")
@@ -738,16 +749,83 @@ class MajestusEngine(ABC):
             self.player.hook = None
 
 
+    def handle_shop(self) -> None:
+        """Shopping Routine"""
+        if EM.performAction("element"):
+            # === Quit Shopping === #
+            self.display_text(self.shop_keeper.get_exit_text(), box = 2,
+                              play_sound=False, char_sound = self.shop_keeper.get_char_sound())
+            self.shopping = False
+            self.shop_keeper = None
+            self.highlighter = None
+            self.shop_hud = None
+
+        elif EM.performAction("interact"):
+            print("Buy?")
+            return
+            self.buyRoutine()
+            
+        elif EM.performAction("shoot"):
+            print("Show some info")
+            return
+            self.showInfo()
+
+        elif EM.getCursorReady():
+            if ACTIONS["right"]:
+                if self.highlighter.position[0] == 16*7:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*11
+                elif self.highlighter.position[0] == 16*4:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*7
+                elif self.highlighter.position[0] == 16*11:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*14
+                    
+            elif ACTIONS["left"]:
+                if self.highlighter.position[0] == 16*11:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*7
+                elif self.highlighter.position[0] == 16*14:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*11
+                elif self.highlighter.position[0] == 16*7:
+                    EM.buffCursor()
+                    self.play_sound("pause_cursor.wav")
+                    self.highlighter.position[0] = 16*4
+
     def handle_events(self) -> None:
-        #   Interact with Npcs  #
+        """Use the EventManager to handle input/output functionality"""
+        # ==== Shopping ==== #
+        if self.shopping:
+            self.handle_shop()
+            return
+        
+        # ==== Interact with Npcs ====  #
         for n in self.npcs:
             if self.player.interactable(n):
                 n.set_interactable()
-                if EventManager.getInstance().performAction("interact"):
+                if EM.performAction("interact"):
+                    # Call the npc's interact function
                     n.interact()
+                    
+                    # Display the npc's text
                     text = n.get_text()
                     icon = n.get_icon()
-                    self.display_text(text, icon, 2)
+                    self.display_text(text, icon, 2, char_sound = n.get_char_sound())
+
+                    # Start shopping
+                    if n.id == "shop":
+                        self.shopping = True
+                        self.shop_keeper = n
+                        self.highlighter = Highlight(vec(0,0))
+                        self.shop_hud = ShopDisplay(vec(16*4 - 8, 16*6))
+                    
                     return
                                 
                 self.player.handle_events(n, self)
@@ -825,9 +903,6 @@ class MajestusEngine(ABC):
                     self.weapon_collision(w, e)
 
             ##  Blocks on Enemies
-            
-                    
-
 
         #   Drops / Pickups #
         for d in self.drops:
@@ -963,6 +1038,7 @@ class MajestusEngine(ABC):
                     self.pause_lock = False
                     # self.boss.moving = True
                     self.boss.ignore_collision = False
+
         self.update_camera(seconds)
 
         #   Player's Weapons    #
@@ -991,3 +1067,8 @@ class MajestusEngine(ABC):
 
         #   Player  #
         self.player.update(seconds)
+
+        # === Shopping === #
+        if self.shopping:
+            self.highlighter.update(seconds)
+            self.shop_hud.update(seconds)

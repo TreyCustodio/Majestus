@@ -298,9 +298,11 @@ class DisplayManager(object):
             if self.game.speaking:
                 self.state = "textBox"
                 if "Y/N" in self.game.text:
-                    TextEngine.set_text(self.game.text, self.game.icon, prompt = True)
+                    TextEngine.set_text(self.game.text, self.game.icon, prompt = True,
+                                        char_sound=self.game.char_sound)
                 else:
-                    TextEngine.set_text(self.game.text, self.game.icon, type = self.game.boxType, cube_state=self.game.cube_state)
+                    TextEngine.set_text(self.game.text, self.game.icon, type = self.game.boxType, cube_state=self.game.cube_state,
+                                        char_sound=self.game.char_sound)
 
             #   Draw transition effects (fade outs, white outs, etc.)   #
             if self.game.whiting:

@@ -217,7 +217,10 @@ class Wavering_Shop(MajestusEngine):
                          npcs = [
                              DarkCloak(vec(144, 48))
                          ],
-                         bgm="15", room_dir="tut_shop",
+                        #  bgm="15",
+                         bgm="03",
+
+                         room_dir="tut_shop",
                          roomId=6
                         )
 

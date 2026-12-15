@@ -38,9 +38,14 @@ class SoundManager(object):
             #   Channels    #
             pygame.mixer.set_reserved(5)
             self.bgm_channel = pygame.mixer.Channel(5)
+
             pygame.mixer.set_reserved(4)
             self.sfx_channel = pygame.mixer.Channel(4)
             self.sfx_channel.set_volume(1.0)
+
+            pygame.mixer.set_reserved(3)
+            self.text_channel = pygame.mixer.Channel(3)
+            self.text_channel.set_volume(1.0)
 
             #   Booleans    #
             self.currently_playing = False # True if currently playing a track
@@ -84,6 +89,11 @@ class SoundManager(object):
                 self._loadSFX(name)
             return self.sfx_channel.play(self.dict[name], loops)
         
+
+        def play_text(self, name, loops=0):
+            if name not in self.dict:
+                self._loadSFX(name)
+            return self.text_channel.play(self.dict[name], loops)
         
         def playVoice(self, name, loops=0):
             """

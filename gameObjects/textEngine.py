@@ -18,13 +18,17 @@ import numpy as np
 import os
 
 
-def playSfx(effect="", low = False):
+def playSfx(effect="", low = False, use_text_channel = True):
     """Here's a useful playSfx() function"""
     if low:
-        SoundManager.getInstance().playLowSFX(effect, 0.02)
+        SoundManager.getInstance().playLowSFX(os.path.join("text", effect), 0.02)
     
-    else:   
-        SoundManager.getInstance().playSFX(effect)
+    else:
+        if use_text_channel:
+            SoundManager.getInstance().play_text(os.path.join("text", effect))
+        else:
+            SoundManager.getInstance().playSFX(os.path.join("text", effect))
+
 
 """
 First, the Text Class.
@@ -247,7 +251,9 @@ class Char(object):
         #   (1) Parse the char; get any potential color changes and display commands    #
         color, self.displayCommand, sound = self.parse(char, next_char)
         self.color = color # Keep track of the color for the index display
-        self.sound = sound # Keep track of the sound
+        
+        # Spaces advance the text without making the usual typing sound.
+        self.sound = "" if char == " " else sound
 
 
         #   (2) Get the image from chars.png    #
@@ -538,7 +544,6 @@ class Text(object):
     #   The current sound   #
     SOUND = "text_2.wav"
 
-
     #   The current speaker #
     SPEAKER = "text_"
 
@@ -705,7 +710,8 @@ class TextEngine(object):
     (1) Set up the text and Dialogue Matrix at the start.
     (2) Perform draw() continuously.
     """
-    def set_text(text = "", icon = None, prompt = False, type = 2, cube_state = "mad"):
+    def set_text(text = "", icon = None, prompt = False, type = 2,
+                 cube_state = "mad", char_sound = "text_2.wav"):
         """
         Prepare the engine for text display.
         (1) Set the box image
@@ -715,9 +721,9 @@ class TextEngine(object):
         1 -> Small boxes; 2 -> Default Boxes; 3 -> Signposts; 4 -> Invisible / Journal / Cutscene
         5 -> ???;
         """
+        Text.SOUND = char_sound
 
         #   Begin the startup Animation #
-        print("set")
         TextEngine.STATES["starting"] = True
 
         #   (1) Set the box image   #
@@ -776,13 +782,11 @@ class TextEngine(object):
 
 
         #   (4) And now we can construct the dialogue matrix    #
-        print(text)
         TextEngine.buildDialogue(text)
 
 
         #   (5) Play the opening sound effect   #
-        if TextEngine.TYPE != 4:
-            playSfx("text_open1.wav")
+        
 
 
         #   (6) Now we can begin the draw routine   #
@@ -918,7 +922,7 @@ class TextEngine(object):
 
             if TextEngine.CURRENT_LINE >= len(TextEngine.DIALOGUE):
                 ##  End of this dialogue box  ##
-                playSfx("text_done1.wav")
+                playSfx("text_done1.wav", use_text_channel=False)
                 
                 TextEngine.STATES["end"] = True
                 TextEngine.STATES["ready_to_continue"] = True
@@ -1083,7 +1087,7 @@ class TextEngine(object):
         TextEngine.DISPLAY_POS = vec(4, -4) # y is 0 because the \n will increment it during parsing
         
         ### Play the continue sfx   ###
-        playSfx("text_close1.wav")
+        playSfx("text_close1.wav", use_text_channel=False)
 
         ### Reset relevant states   ###
         TextEngine.STATES["ready_to_continue"] = False
@@ -1113,7 +1117,7 @@ class TextEngine(object):
                     TextEngine.DISPLAY_POS = vec(4, -4) # y is 0 because the \n will increment it during parsing
                     
                     ### Play the continue sfx   ###
-                    playSfx("text_next1.wav")
+                    playSfx("text_next1.wav", use_text_channel=False)
 
                     ### Reset relevant states   ###
                     TextEngine.STATES["ready_to_continue"] = False
@@ -1123,9 +1127,7 @@ class TextEngine(object):
                 
                 ##  Continue the display otherwise  ##
                 else:
-                    
-
-                    playSfx("text_next1.wav")
+                    playSfx("text_next1.wav", use_text_channel=False)
                     TextEngine.STATES["ready_to_continue"] = False
                     if TextEngine.TYPE == 2:
                         TextEngine.OBJECTS[0].set_state("chat")

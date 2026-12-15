@@ -28,6 +28,9 @@ class Interactable(Animated):
     def get_text(self):
         return ""
 
+    def get_char_sound(self):
+        return "text_2.wav"
+    
     def get_icon(self):
         return self.icon
     
@@ -78,6 +81,8 @@ class ShopKeep(Interactable):
         self.text = text
         self.animate = True
         self.icon = icon
+        self.id = "shop"
+
 
     def get_text(self):
         return self.text
@@ -87,15 +92,21 @@ class ShopKeep(Interactable):
         self.interacted = True
         # engine.displayText(self.text, self.icon)
 
-
+    def get_exit_text(self):
+        """The text that is displayed when the player quits shopping"""
+        return "Thank you for your business, man.\n"
+    
 class DarkCloak(ShopKeep):
     """Shop keeper for Wavering Grotto 1"""
     def __init__(self, position = vec(0,0),
-                 text = SPEECH["null"]):
+                 text = SPEECH["wavering_shop_1"]):
         
         super().__init__(position, "npc_boner.png", (0,0), nFrames=6,
                          text=text, icon=(0,1))
 
+    def get_char_sound(self):
+        return "skeleton_1.wav"
+    
     def update_icon_pos(self):
         self.interact_icon.position = (self.position[0] + 1, self.position[1] - 16)
 
@@ -288,6 +299,9 @@ class Geemer(Interactable):
     
     def get_icon(self):
         return self.icon
+
+    def get_char_sound(self):
+        return "geemer_1.wav"
     
     def update_icon_pos(self):
         self.interact_icon.position = (self.position[0]+3, self.position[1] - 16)
