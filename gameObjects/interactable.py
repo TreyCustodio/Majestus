@@ -25,12 +25,13 @@ class Interactable(Animated):
         self.ignoreCollision = False
         self.mobster = mobster
         self.icon = icon
+        self.text = ""
 
     def update_icon_pos(self):
         self.interact_icon.position = (self.position[0], self.position[1] - 16)
 
     def get_text(self):
-        return ""
+        return self.text
 
     def get_char_sound(self):
         return "text_2.wav"
@@ -167,13 +168,6 @@ class Sign(Interactable):
         super().__init__(position, "Objects.png", (1,2))
         self.text = text
         self.icon = icon
-
-    def interact(self, engine):
-        if self.icon:
-            engine.displayText(self.text, icon = self.icon, box=3)
-        else:
-            engine.displayText(self.text, box=3)
-
 
     
 class Grave(Interactable):
@@ -494,7 +488,7 @@ class Beer(ShopItem):
 
     def get_buy_text(self):
         if not INV["id"]:
-            return "May I see your %rID%  please?$$\n..................$$\nSorry, but I can't sell you a drink\nif you don't have an %rID% .\n"
+            return "A %ybeer% ?&&\nMay I see your %rID%  please?$$\n..................$$\nSorry, but I can't sell you a drink\nif you don't have an %rID% .\n"
     
 class Potion(ShopItem):
     """
@@ -518,7 +512,7 @@ class Potion(ShopItem):
 
     def buy(self):
         if INV["money"] < 10:
-            return "Nope, not enough %gbucks% ."
+            return "Nope, not enough %gbucks% .\n"
 
         INV["money"] -= 10
         INV["potion"] += 1
@@ -640,8 +634,7 @@ class ChanceEmblem(ShopItem):
 
     def get_buy_text(self):
         if INV["chanceEmblem"]:
-            return "I think I already sold you\none of these, bud.$$\nHas it come in handy?\n"
-        
+            return "I already sold you\none of these, bud.$$\nHas it come in handy?\n"
         
         return "Y/NYou want the %yChance Emblem% ?$$\nIt'll run you %g150 bucks% .\n"
     
@@ -652,11 +645,11 @@ class ChanceEmblem(ShopItem):
         return "This sparkling, gold emblem will\nsave you from death,$$\ngranting you a second chance at life\nafter taking fatal damage.$$\nIt's expensive, but it's worth it,\nI'm tellin' ya!\n"
 
     def buy(self) -> str:
-        if INV["chanceEmblem"]:
-            return "Oh, it looks like you already\nhave one.\n"
+        if INV["money"] < 150:
+            return "Sorry, but you're gonna have to\nfind a few more %gbucks%  if you\nwant this.\n"
 
-        
-        
+        if INV["money"] <= 100:
+            return "That's not enough %gbucks%.$$\nHave you been to the other\nshop in $rthis area%?$$\nThey sell a %gwallet% that'll\nlet you hold more %gbucks% !\n"
         INV["money"] -= 150
         INV["chanceEmblem"] = True
 

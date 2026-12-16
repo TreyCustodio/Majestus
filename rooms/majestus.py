@@ -150,55 +150,11 @@ class Intro_Cut(AbstractEngine):
                     self.timer += seconds
                     if self.timer >= 1.5:
                         self.timer = 0.0
-                        self.textInt = 1.1
+                        self.textInt = 2
                         self.displayText(SPEECH["intro_1"], box=5)
-                        print("Display")
                     elif self.timer >= 1.0 and SoundManager.getInstance().currently_playing == None:
                         self.playBgm()
             
-            #   Light   #
-            elif self.textInt == 1.1:
-                if self.text == "":
-                    self.textInt = 1.2
-                    self.alphaUp = True
-
-            #   Dark   #
-            elif self.textInt == 1.2:
-                if self.alphaUp:
-                    return
-                
-                if self.frame <= 24:
-                    self.a -= 5
-                else:
-                    self.a += 5
-
-                self.frame += 1
-                self.frame %= 50
-
-                if self.text == "":
-                    self.alphaDown = True
-
-                
-            #   Nature  #
-            elif self.textInt == 1.3 :
-
-                if self.frame <= 24:
-                    self.a -= 5
-                else:
-                    self.a += 5
-
-                self.frame += 1
-                self.frame %= 50
-
-                if self.text == "":
-                    self.alphaDown = True
-
-            #   Nonnie   #
-            elif self.textInt == 1.4:
-                if self.text == "":
-                    self.displayText(SPEECH["intro_1n"], box=5)
-                    self.alphaDown = True
-
 
             elif self.textInt == 2:
                 if self.text == "":
@@ -214,11 +170,15 @@ class Intro_Cut(AbstractEngine):
                 if self.text == "":
                     self.textInt += 1
                     self.displayText(SPEECH["intro_4"], box=5)
-            
+
             elif self.textInt == 5:
                 if self.text == "":
                     self.textInt += 1
-                    print("Trans")
+                    self.displayText(SPEECH["intro_5"], box=5)
+
+            elif self.textInt == 6:
+                if self.text == "":
+                    self.textInt += 1
                     self.transport(grotto.Wavering_1, (16*9, 16*9), intro=True)
                     # self.transport(Test, (16*9, 16*9), intro=True)
 

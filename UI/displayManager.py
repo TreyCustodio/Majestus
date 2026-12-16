@@ -181,7 +181,7 @@ class DisplayManager(object):
                 self.game.speaking = False
                 self.game.text = ""
                 self.game.icon = None
-                if self.game.textInt == 6:
+                if self.game.textInt == 7:
                     self.game.fading = True
                 self.state = "game"
 

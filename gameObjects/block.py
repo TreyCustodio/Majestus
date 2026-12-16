@@ -11,6 +11,8 @@ that impede the player's movement.
 class Block(Drawable):
     def __init__(self, position=vec(0,0), offset = (5,0), vanish = False):
         super().__init__(position, "Objects.png", offset)
+        self._update = False
+        self._lock = False
         self.width = 16
         self.height = 16
         self.popProjectiles = True

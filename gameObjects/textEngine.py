@@ -589,7 +589,6 @@ class PromptSelector(object):
         self.frame = 0
         self.animation = "closing"
         self.animation_timer = 0.0
-        self.prompt_finished = True
         self.animation_finished = False
 
     def finish_close(self):
@@ -598,13 +597,6 @@ class PromptSelector(object):
     def update(self, seconds):
         if self.animation is None:
             return
-
-        if self.prompt_finished:
-            if not SoundManager.getInstance().sfx_channel.get_busy():
-                self.finish_close()
-            else:
-                return
-        
 
         self.animation_timer += seconds
         frame_duration = 1 / self.fps
@@ -699,6 +691,7 @@ class TextEngine(object):
     PROMPT_RESULT = False       # Prompt boolean
     ICON = None                 # Icon Image
     BOX = None                  # Box Image
+    DEFAULT_DISPLAY_POS = vec(4, 12)
     DISPLAY_POS = vec(4, 12)    # The text display pos relevant to the box
 
 
@@ -1193,10 +1186,11 @@ class TextEngine(object):
             """
             #   (1.) Draw the cursor onto the screen
             ##  Interact Icon stays stationary
-            drawSurf.blit(IconManager.getButton("interact"), TextEngine.DISPLAY_POS + vec(TextEngine.SPACING, 14 - 2))
+            x_diff = 8
+            drawSurf.blit(IconManager.getButton("interact"), TextEngine.DISPLAY_POS + vec(TextEngine.SPACING + x_diff, 14 - 2))
             
             ##  Arrow moves up and down
-            drawSurf.blit(TextEngine.CURSOR.image, TextEngine.DISPLAY_POS + vec(TextEngine.SPACING, TextEngine.CURSOR.y - 2))
+            drawSurf.blit(TextEngine.CURSOR.image, TextEngine.DISPLAY_POS + vec(TextEngine.SPACING + x_diff, TextEngine.CURSOR.y - 2))
     
 
     """
@@ -1236,8 +1230,6 @@ class TextEngine(object):
 
             elif (PROMPT_SELECTOR.is_open()
                   and EventManager.getInstance().performAction("interact")):
-                if PROMPT_SELECTOR.result:
-                    playSfx("buck_2.wav", use_text_channel=False, use_text_path=False)
                 PROMPT_SELECTOR.close()
             return
         

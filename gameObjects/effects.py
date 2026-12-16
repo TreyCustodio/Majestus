@@ -79,20 +79,38 @@ class Lock(Drawable):
         self.frameTimer = 0.0
         self.frame = 0
         self.popProjectiles = True
-        self.displayReady = True
+        self.ready_to_display = True
+
+        # == Display Cooldown == #
+        self.display_timer = 0.0
+        self.display_refresh = 15.0
+
+        # == Block Data == #
+        self._lock = True
+        self._update = True
+        self.popProjectiles = True
+
+    def draw(self, surf, drawBox = False):
+        super().draw(surf)
+
+    def interact(self):
+        self.ready_to_display = False
 
     def getCollisionRect(self):
         return pygame.Rect(self.position, (48,42))
-
     
     def update(self, seconds):
+        if not self.ready_to_display:
+            self.display_timer += seconds
+            if self.display_timer >= self.display_refresh:
+                self.ready_to_display = True
+                self.display_timer = 0.0
+
         self.frameTimer += seconds
         if self.frameTimer >= 0.2:
             self.frameTimer = 0.0
             self.frame += 1
             self.frame %= 3
-            if not self.displayReady and self.frame == 0:
-                self.displayReady = True
             self.image = SpriteManager.getInstance().getFx(self.room_dir, "lock.png", (self.frame, 0))
 
 

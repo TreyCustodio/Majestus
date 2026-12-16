@@ -163,6 +163,7 @@ class MajestusEngine(ABC):
         self.quitting = False
         self.fighting_boss = False
         self.draw_boss_health = False
+        self.initialized = False
 
         # == Shopping Data == #
         self.shopping = False
@@ -329,6 +330,12 @@ class MajestusEngine(ABC):
 
         #   Load anything else  #
         self.load_progress()
+
+        #   Finish Initialization   #
+        self.initialized = True
+
+    def unlock_door(self):
+        self.playSound("unlock.wav")
 
     def transport(self, room=None, position=vec(0,0), position_int = -1, keepBGM = False):
         """
@@ -895,6 +902,7 @@ class MajestusEngine(ABC):
         # === Buy an Item === #
         if self.selected_item != None and self.prompt_result:
             # Obtain the item
+            self.play_sound("buck_2.wav")
             text = self.selected_item.buy()
             self.display_text(text, box=2)
 
@@ -1022,6 +1030,18 @@ class MajestusEngine(ABC):
                 if isinstance(b, Trigger):
                     self.trigger_collision(b.id)
 
+                elif isinstance(b, Lock):
+                    if INV["keys"] >= 1:
+                        INV["keys"] -= 1
+                        self.unlock_door(b)
+                        del b
+
+                    else:
+                        if b.ready_to_display:
+                            b.interact()
+                            self.display_text("Looks like a door,\nbut it's locked.&&\nAre there any keys around?\n", box=2)
+                        self.player.handleCollision(b)
+
                 #   Block Collision #
                 else:
                     self.player.handleCollision(b)
@@ -1059,7 +1079,11 @@ class MajestusEngine(ABC):
                     self.weapon_collision(w, e)
 
             ##  Blocks on Enemies
-
+            if e.handle_block_collision:
+                for b in self.blocks:
+                    if e.collides_with_block(b):
+                        e.bounce(b)
+                        
         #   Drops / Pickups #
         for d in self.drops:
             if not d.ignore_collision:
@@ -1154,6 +1178,9 @@ class MajestusEngine(ABC):
 
 
     def update(self, seconds, update_enemies = True, update_weapons = True) -> None:
+        if not self.initialized:
+            return
+        
         # === Animate the Map Elements === #
         if self._tiles:
             for t in self._tiles:
@@ -1172,6 +1199,11 @@ class MajestusEngine(ABC):
         #   Draw Layer 4    #
         #   Draw Layer 5    #
         
+
+        # === Blocks === #
+        for b in self.blocks:
+            if b._update:
+                b.update(seconds)
 
         # === Npcs === #
         #   NPCs    #
@@ -1227,10 +1259,17 @@ class MajestusEngine(ABC):
                     else:
                         drop = e.get_drop()
 
-                    self.drop_count += 1
-                    self.drops.append(drop)
+                    if drop:
+                        self.drop_count += 1
+                        self.drops.append(drop)
 
                     del self.loaded_enemies[self.loaded_enemies.index(e)]
+
+                # == Spawn Enemy Projectiles == #
+                elif e.spawning:
+                    p = e.get_spawned_objects()
+                    if p:
+                        self.loaded_enemies += p
 
         #   Player  #
         self.player.update(seconds)

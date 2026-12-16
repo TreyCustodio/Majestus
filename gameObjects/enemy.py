@@ -1041,54 +1041,54 @@ class Shiver(Enemy):
         return
     
 
-class Gleemer(Enemy):
-    def __init__(self, position=vec(0, 0), fileName="gleemer.png"):
-        super().__init__(position, fileName, speed = 0, nFrames=6, id="shot", hurtRow=0, spawn=True)
-        self.id = "shot"
+# class Gleemer(Enemy):
+#     def __init__(self, position=vec(0, 0), fileName="gleemer.png"):
+#         super().__init__(position, fileName, speed = 0, nFrames=6, id="shot", hurtRow=0, spawn=True)
+#         self.id = "shot"
 
-        self.damage = 0
-        self.row = 0
-        self.direction = 1
-        self.freezeShield = True
-        self.ready = True
-        self.timer = 0.0
+#         self.damage = 0
+#         self.row = 0
+#         self.direction = 1
+#         self.freezeShield = True
+#         self.ready = True
+#         self.timer = 0.0
 
-    def setSpeed(self, row):
-        return
+#     def setSpeed(self, row):
+#         return
     
-    def bounce(self, other):
-        return
+#     def bounce(self, other):
+#         return
     
-    def getObjectsToSpawn(self):
-        SoundManager.getInstance().playSFX("laser.wav")
-        self.ready = False
-        #return [FireBall(self.position)]
-        return [Laser(vec(self.position[0] + 18, self.position[1] + 9))]
+#     def getObjectsToSpawn(self):
+#         SoundManager.getInstance().playSFX("laser.wav")
+#         self.ready = False
+#         #return [FireBall(self.position)]
+#         return [Laser(vec(self.position[0] + 18, self.position[1] + 9))]
     
-    def hurt(self, damage, setHit=True):
-        return
+#     def hurt(self, damage, setHit=True):
+#         return
     
-    def draw(self, drawSurface, drawHitbox=False, use_camera=True, drawFreeze=True):
-        return super().draw(drawSurface, drawHitbox, use_camera, False)
+#     def draw(self, drawSurface, drawHitbox=False, use_camera=True, drawFreeze=True):
+#         return super().draw(drawSurface, drawHitbox, use_camera, False)
     
-    def update(self, seconds, position=None, player = None):
-        super().update(seconds, position)
-        if player.getDirection() == 3:
-            self.spawning = False
-        else:
-            if self.ready:
-                for i in range(10):
-                    if int(position[1] + i) == int(self.position[1]) or int(position[1] - i) == int(self.position[1]):
-                        self.spawning = True
-                        return
-            elif self.spawning:
-                self.spawning = False
+#     def update(self, seconds, position=None, player = None):
+#         super().update(seconds, position)
+#         if player.getDirection() == 3:
+#             self.spawning = False
+#         else:
+#             if self.ready:
+#                 for i in range(10):
+#                     if int(position[1] + i) == int(self.position[1]) or int(position[1] - i) == int(self.position[1]):
+#                         self.spawning = True
+#                         return
+#             elif self.spawning:
+#                 self.spawning = False
         
-        if not self.ready:
-            self.timer += seconds
-            if self.timer >= 0.5:
-                self.timer = 0.0
-                self.ready = True
+#         if not self.ready:
+#             self.timer += seconds
+#             if self.timer >= 0.5:
+#                 self.timer = 0.0
+#                 self.ready = True
             
 """
 Change name to Boner.

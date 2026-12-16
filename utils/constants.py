@@ -429,6 +429,9 @@ Text for the intro cutscene
 
 && -> clear textbox before printing another line
 """
+
+
+
 INTRO = {
 
 
@@ -1020,9 +1023,11 @@ convince you otherwise.\n",
 "Huh. Well, I guess\n\
 I'll see what happens.\n",
 
+
+
+
 "intro_0":
-"Journal of %fKyro Phoenix%~,.\n\
-30th Day of Winter,.\n\
+"30th Day of Winter,.\n\
 Year 160,.$$\n\
 I'd like to begin documenting\n\
 my experience here in %pVerea%~.$$\n\
@@ -1044,89 +1049,197 @@ sure to follow...\n",
 # the endless stream of dreams.\n",
 
 "intro_1":
-"Four flavors of man\n\
-exist in %pVerea%~.\n",
-
-"intro_1l":
-"%w(1)%~ The %wLuminates%~ are sophisticated\n\
-bringers of %wLight%~. They roam\n\
-%pVerea%~ with vibrant dignity.\n",
-
-"intro_1d":
-"%d(2)%~ The %dDarklings%~ seek to spread\n\
-their %dDarkness%~ with a brutal,\n\
-savage disposition.\n",
-
-"intro_1f":
-"%f(3)%~ The %fNaturalites%~ produce\n\
-miracles with %pnature's blessings%~.\n\
-They are proud warriors\n\
-who live in isolation.\n",
-
-"intro_1n":
-"%b(4)%~ Finally, the %bNonnies%~ make up\n\
-those of us who lack elemental\n\
-affinity.\n",
+"Before verything began,\n\
+there was nothing.$$\n\
+Elements existed in \n\
+the abyss of chaos.$$\n\
+And at the moment when nothing\n\
+became everything,\n\
+the elements split into\n\
+two factions.$$\n\
+The natural elements,\n\
+%fFire%~, %iIce%~, %tThunder%~, and %gWind%~,\n\
+laid the foundation\n\
+of the Earth itself.$$\n\
+They took on the forms of\n\
+four deities, who constructed\n\
+%pVerea%~.$$\n\
+%fFirion, of the Flame%~,&&\n\
+%iEstelle, of the Frost%~,&&\n\
+%tVectros, of the Bolt%~,&&\n\
+%gGladius, of the Gale%~.$$\n\
+Together, the %rfour deities%~\n\
+gave birth to nature itself.\n",
 
 "intro_2":
-"During the last %rGreat War%~,\n\
-the %wLuminates%~ and the %dDarklings%~\n\
-joined forces, forming the\n\
-%rUnified World Powers%~.$$\n\
-Upon emerging victorious,\n\
-they declared %wtheir%~ %dkind%~\n\
-as the %rsuperior human race%~.\n",
+"Now, the visual elements,\n\
+%wLight%~ and %dDarkness%~,\n\
+breathed life into the\n\
+infant world.$$\n\
+They birthed perspective,\n\
+%willuminating%~ and %dshrouding%~ the world\n\
+as they saw fit.$$\n\
+In the end, the visual elements\n\
+populated the world by\n\
+taking on the forms of\n\
+humans and beasts alike,&&\n\
+creatures who could manipulate\n\
+%wLight%~ and %dDarkness%~ at will.$$\n\
+Humans who wield such blessings are\n\
+called %wLuminates%~ and %dDarklings%~.$$\n\
+In addition, the %rFour Deities%~\n\
+chose a select few creatures\n\
+to inherit %rblessings of their own%~.&&\n\
+Humans who wield nature's blessings\n\
+are called %fNaturalites%~.$$\n\
+Thus, elemental blessings flowed\n\
+within all creatures in %pVerea%~...\n",
 
 "intro_3":
-"Come to find out,\n\
-the %rsuperior human\n\
-race%~ dreads their own demise.$$\n\
-So much so, that the %rPowers%~ have\n\
-chosen to quell their fears by\n\
-eradicating the four tribes which\n\
-compose the %fNaturalite race%~,&&\n\
-thus eliminating the threat\n\
-of rebellion before the idea\n\
-could even manifest in our minds.$$\n\
-$aAhhh, Yes!&&\n\
-Because the only way\n\
-to prevent war is to\n\
-start another one!$$\n\
-Like clockwork!$~\n",
-
+"...however,\n\
+this was simply untrue.$$\n\
+By some divine prank, one tribe\n\
+of humans did not receive\n\
+any elemental blessings.$$\n\
+%rIn a sea of ravenous predators,%~\n\
+%bwe%~ %rare the prey who rely on\n\
+cunning and strategy to turn\n\
+our hunters into the hunted.%~$$\n\
+They call us, %bNonnies%~.\n",
 
 "intro_4":
-"Anyway, the %tThunder%~ and %gWind%~ tribes\n\
-were quickly decimated thanks to the\n\
-element of surprise.$$\n\
-The nomadic %iIce%~ tribe remains\n\
-safe, concealed by raging\n\
-blizzards.$$\n\
-Now we, the %fFire%~ tribe, have\n\
-put up a great fight against\n\
-the %wsun%~ and %dmoon%~ thus far...$$\n\
-%r$sBut we've begun to ignite\n\
-our final flames.%~$~$$\n\
-My older brother, %fFiri%~,\n\
-and I were ordered to take refuge.&&\n\
-We've escaped the chaos of the\n\
-most recent battle,$$\n\
-but not without an army\n\
-of %wLight%~ and %dShadow%~\n\
-hot on our tails.&&\n\
- $_\n\
- \n\
- \n\
-$~%fKyro Phoenix%~$_   $~\n",
+"We are not meant to survive\n\
+in a %rworld like this%~.$$\n\
+But,&& I hear...$$\n\
+that deep inside the ruins\n\
+of an %rancient city%~ of worship\n\
+lies a %ytreasure%~ that can turn\n\
+a god-forsaken being like me\n\
+into a force to be wreckoned with.$$\n\
+This city is named, [%rMajestus%~],&&\n\
+and many believe that the\n\
+%ypower of the Deities%~\n\
+is the %ytreasure%~ spoken about\n\
+in the old tales.$$\n\
+Now, don't get me wrong...$$\n\
+The spoken tradition could very\n\
+well be naught but a long\n\
+history of lies.$$\n\
+After all, %rMajestus%~ only attracts the\n\
+most wreckless folk today,\n\
+and none who have ever made\n\
+it out alive have left with\n\
+the %ypower of the Deities%~,\n\
+if %ythat%~ even is the %ytreasure%~\n",
+
+"intro_5":
+"Personally, I'm more interested\n\
+in uncovering the mysteries of\n\
+%pour world%~.&&\n\
+I'm not like the rest of these\n\
+power-hungry fools.\n\
+I'm already confident enough\n\
+in my skills.$$\n\
+If you ask me...&&\n\
+I think the secrets of %pour world%~\n\
+are sealed within the depths\n\
+of %rMajestus%~.$$\n\
+Sure, a kid like me will\n\
+probably end up dead,&&\n\
+but, hey...&&\n\
+I'll die pursuing my dream.\n",
+
+# "intro_1":
+# "Four flavors of man\n\
+# exist in %pVerea%~.\n",
+
+# "intro_1l":
+# "%w(1)%~ The %wLuminates%~ are sophisticated\n\
+# bringers of %wLight%~. They roam\n\
+# %pVerea%~ with vibrant dignity.\n",
+
+# "intro_1d":
+# "%d(2)%~ The %dDarklings%~ seek to spread\n\
+# their %dDarkness%~ with a brutal,\n\
+# savage disposition.\n",
+
+# "intro_1f":
+# "%f(3)%~ The %fNaturalites%~ produce\n\
+# miracles with %pnature's blessings%~.\n\
+# They are proud warriors\n\
+# who live in isolation.\n",
+
+# "intro_1n":
+# "%b(4)%~ Finally, the %bNonnies%~ make up\n\
+# those of us who lack elemental\n\
+# affinity.\n",
+
+# "intro_2":
+# "During the last %rGreat War%~,\n\
+# the %wLuminates%~ and the %dDarklings%~\n\
+# joined forces, forming the\n\
+# %rUnified World Powers%~.$$\n\
+# Upon emerging victorious,\n\
+# they declared %wtheir%~ %dkind%~\n\
+# as the %rsuperior human race%~.\n",
+
+# "intro_3":
+# "Come to find out,\n\
+# the %rsuperior human\n\
+# race%~ dreads their own demise.$$\n\
+# So much so, that the %rPowers%~ have\n\
+# chosen to quell their fears by\n\
+# eradicating the four tribes which\n\
+# compose the %fNaturalite race%~,&&\n\
+# thus eliminating the threat\n\
+# of rebellion before the idea\n\
+# could even manifest in our minds.$$\n\
+# $aAhhh, Yes!&&\n\
+# Because the only way\n\
+# to prevent war is to\n\
+# start another one!$$\n\
+# Like clockwork!$~\n",
+
+
+# "intro_4":
+# "Anyway, the %tThunder%~ and %gWind%~ tribes\n\
+# were quickly decimated thanks to the\n\
+# element of surprise.$$\n\
+# The nomadic %iIce%~ tribe remains\n\
+# safe, concealed by raging\n\
+# blizzards.$$\n\
+# Now we, the %fFire%~ tribe, have\n\
+# put up a great fight against\n\
+# the %wsun%~ and %dmoon%~ thus far...$$\n\
+# %r$sBut we've begun to ignite\n\
+# our final flames.%~$~$$\n\
+# My older brother, %fFiri%~,\n\
+# and I were ordered to take refuge.&&\n\
+# We've escaped the chaos of the\n\
+# most recent battle,$$\n\
+# but not without an army\n\
+# of %wLight%~ and %dShadow%~\n\
+# hot on our tails.&&\n\
+#  $_\n\
+#  \n\
+#  \n\
+# $~%fKyro Phoenix%~$_   $~\n",
 
 "tutorial_1":
 "Press Y to shoot arrows.",
 
 "tutorial_2":
-"Gleemers will shoot you\n\
-unless you stare at them.\n\
-Hold the target button\n\
-to stare into their eyes.\n",
+"To the person who has found\n\
+this sign,$$\n\
+Try as you might, but those\n\
+eyeball creatures will not\n\
+be destroyed.$$\n\
+They will shoot you\n\
+and kill you unless you\n\
+stare them down.$$\n\
+Hold your [target] button\n\
+to maintain your direction,\n\
+and sidestup past their gaze.\n",
 
 "tutorial_4":
 "Many rooms will reward you\n\

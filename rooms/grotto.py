@@ -151,7 +151,7 @@ class Wavering_2(MajestusEngine):
         ## == Get the targeted positions == #
         screen_width, screen_height = self.camera.getSize()
         center_target = (self.size[0] - screen_width) // 2
-        center_target_left = center_target + (center_target // 2) + 61
+        center_target_left = center_target + (center_target // 2) + 48
         center_target_right = (center_target + screen_width) - (center_target // 2) - 16
 
         right_target = self.size[0] - screen_width
@@ -302,15 +302,31 @@ class Wavering_3(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(size = vec(304, 320),
-                         enemies = [Boner(vec(16*8, 16*4 + 8)),
-                                    Boner(vec(16*9, 16*4 + 8)),
-                                    Boner(vec(16*10, 16*4 + 8))
+                         enemies = [Boner(vec(16*8, 16*5 + 8)),
+                                    Boner(vec(16*9, 16*5 + 8)),
+                                    Boner(vec(16*10, 16*5 + 8)),
+
+                                    Gleemer(vec(16*3, 16*13)),
+                                    Gleemer(vec(16*3, 16*11 - 8)),
+                                    Gleemer(vec(16*3, 16*8)),
                                     ],
+
+                         npcs = [
+                                    Sign(vec(16*9, 16*15), text= SPEECH["tutorial_2"], icon = (7,0))
+                                ],
+
                          bgm="03", room_dir="tut_3",
                          roomId=7
                         )
 
         self.doors = [0,2,1]
+        self.blocks += [
+            # Sign collision
+            IBlock(vec(16*9, 16*15)),
+            # Lock
+            Lock(vec(16*8, 0), "tut_3")
+        ]
+        
         self.triggers = [
             Trigger(vec(16*8, self.size[1]-2), width=48, id = 1),
             Trigger(vec(16*8, -14), width=48, id = 2),

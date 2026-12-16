@@ -222,6 +222,7 @@ class Enemy(Drawable):
         self.type = type
         self.ignore_collision = False
         self.push_player = push_player
+        self.spawning = False
         self.hit = False
         self.dead = False
         self.dying = False
@@ -231,7 +232,8 @@ class Enemy(Drawable):
         self.damaged = False # True if I-frames are active
         self.healed = False
         self.ignore_pallet = False # True if 0 damage dealt but still want I-frames
-
+        self.handle_block_collision = False
+        
         if not self.pre_loaded:
             self.set_image()
 
@@ -372,6 +374,9 @@ class Enemy(Drawable):
     @abstractmethod
     def get_money(self):
         return Buck(vec(self.position[0] + self.image.get_size()[0] // 2, self.position[1] + self.image.get_size()[1] // 2))
+
+    def get_spawned_object(self):
+        return None
     
     def play_no_damage(self):
         """PLay the enemy's no damage sound"""
@@ -407,7 +412,7 @@ class Enemy(Drawable):
     
     def collides_with_block(self, block) -> bool:
         """Determine whether or not to handle block collision"""
-        return False
+        return self.get_hit_box().colliderect(block.getCollisionRect())
 
     def collides_with_projectile(self, proj) -> bool:
         """Determine whether or not to handle projectile collision."""
@@ -1090,6 +1095,7 @@ class Slimer_Fast(Slimer):
 
 
 
+# === Phantom Enemies === #
 class Blamer(Enemy):
     def __init__(self, position=vec(0, 0), file_name = "blamer.png",
                     type = Phantom, hp = 5, speed = 20,
@@ -1193,7 +1199,107 @@ class Blamer(Enemy):
 
 
         
+# === Stone Enemies === #
+class Gleemer(Enemy):
+    def __init__(self, position=vec(0, 0)):
+        super().__init__(
+            position, "gleemer.png",
+            name = "Gleemer",
+            type = Stone, 
+            push_player = True,
+            nFrames=6,
+            # id="shot",spawn=True
+            )
+        
+        self.id = "shot"
+        self.damage = 0
+        self.row = 0
+        self.direction = 1
+        self.freezeShield = True
 
+        # == Spawning Data == #
+        # = Currently Spawning = #
+        self.spawning = False
+        # = Ready to Spawn = #
+        self.ready = True
+        # = Timer for Spawning = #
+        self.timer = 0.0
+
+
+    def setSpeed(self, row):
+        return
+    
+    def get_spawned_objects(self):
+        SoundManager.getInstance().playSFX("laser.wav")
+        self.ready = False
+        return [Laser(vec(self.position[0] + 18, self.position[1] + 9))]
+    
+    def hurt(self, damage, setHit=True):
+        return
+    
+    def draw(self, drawSurface, drawHitbox=False, use_camera=True):
+        super().draw(drawSurface, drawHitbox, use_camera)
+    
+    def update(self, seconds, player = None):
+        super().update(seconds, player)
+        position = player.position.copy()
+
+        if player.getDirection() == 3:
+            self.spawning = False
+        else:
+            if self.ready:
+                for i in range(10):
+                    if int(position[1] + i) == int(self.position[1]) or int(position[1] - i) == int(self.position[1]):
+                        self.spawning = True
+                        return
+            elif self.spawning:
+                self.spawning = False
+        
+        if not self.ready:
+            self.timer += seconds
+            if self.timer >= 0.5:
+                self.timer = 0.0
+                self.ready = True
+
+
+class Laser(Enemy):
+    def __init__(self, position=vec(0,0), direction=1, vel = vec(500,0)):
+        super().__init__(position, "laser.png", nFrames=3)
+        self.row = 0
+        self.id = "noStop"
+        self.hurtRow = 0
+        self.damage = 1
+        self.maxHp = 1
+        self.hp = 1
+        self.vel = vel
+        self.arrowShield = True
+        self.lifeTimer = 0.0
+        self.lifeTime = 1.25
+        self.frozen = False
+        self.motionTick = 0
+        self.direction = direction
+        self.angle = 0
+        self.secondsPerFrame = 0.0
+        self.handle_block_collision = True
+    
+    def setSpeed(self, row):
+        return
+    
+    def get_drop(self):
+        return None
+
+    def get_money(self):
+        return None
+    
+    def bounce(self, block):
+        print("Bounce")
+        self.dead = True
+
+    def hurt(self, damage, setHit=True):
+        return
+    
+    def update(self, seconds, player = None):
+        return super().update(seconds, player)
 
 
 #   ====   Bosses   ====   #
