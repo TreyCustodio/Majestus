@@ -366,7 +366,59 @@ class Enemy(Drawable):
 
     def get_damage(self):
         return 1
+
+    def calculate_side(self, object):
+        ##  Colliding with Block    ##
+        collision1 = self.getCollisionRect()
+        collision2 = object.getCollisionRect()
+        clipRect = collision1.clip(collision2)
+        ##Calculate the side
+        side = ""
+        if clipRect.width < clipRect.height:
+            #X direction
+            if collision2.collidepoint(collision1.right,collision1.top) or collision2.collidepoint(collision1.right, collision1.bottom):
+                side = "right"
+            else:
+                side = "left"
+        else:
+            #Y direction
+            if collision2.collidepoint(collision1.right, collision1.top) or collision2.collidepoint(collision1.left,collision1.top):
+                side = "top"
+            else:
+                side = "bottom"
+        return side
+
+    def prevent_collision(self, object, side = None):
+        if side:
+            pass
+        else:
+            self.pushing = True
+            side = self.calculate_side(object)
+                
+        obj = object.getCollisionRect()
+        coll = self.getCollisionRect()
+
+        if side == "right":
+            self.position[0] = (obj.left - self.get_width()) - 2
+
+        elif side == "left":
+            self.position[0] = (obj.right) + 2
     
+        elif side == "top":
+            self.position[1] = (obj.bottom) + 2
+            
+        elif side == "bottom":
+            self.position[1] = (obj.top - self.get_height()) - 2
+
+    def get_width(self):
+        return self.image.get_size()[0]
+
+    def get_height(self):
+        return self.image.get_size()[1]
+
+    def get_size(self):
+        return vec(*self.image.get_size())
+
     @abstractmethod
     def get_drop(self):
         return Heart(vec(self.position[0] + self.image.get_size()[0] // 2, self.position[1] + self.image.get_size()[1] // 2))
@@ -708,6 +760,8 @@ class Flapper(Enemy):
                          nFrames=6, fps=12,
                          max_hp = 5, hp = 5,
                          type=type, push_player=False)
+
+        self.handle_block_collision = True
         self.row = row
 
         self.damage_pallet = {
@@ -717,33 +771,45 @@ class Flapper(Enemy):
         self.frame_counter = 0
         self.set_damage_pallet()
 
+    def bounce(self, block):
+        side = self.calculate_side(block)
+        self.prevent_collision(block, side)
+        self.frame_counter = 0
+        self.vel *= -1
+
+        
+    
     def get_hit_box(self):
         return pygame.Rect(self.position[0] + 2, self.position[1] + 4, 12, 8)
     
     def get_drop(self):
-        return Heart(vec(self.position[0] + self.image.get_width()//2, self.position[1]))
-    
+        r = randint(0,1)
+
+        if r == 0:
+            return Heart(vec(self.position[0] + self.image.get_width()//2, self.position[1]))
+        else:
+            return Buck(vec(self.position[0] + self.image.get_width()//2, self.position[1]))
+
     def get_money(self):
         return Buck(vec(self.position[0] + self.image.get_width()//2, self.position[1]))
 
     def update_movement(self, seconds, player):
         """
         Each frame or every x frames:
-        (1) -> 20% chance: Move in any direction
-        (2) -> 40% Stop
-        (3) -> 40% Keep moving same direction
+        (1) -> 30% Change directions
+        (2) -> 40% Be still
+        (3) -> 30% Keep moving same direction
 
         Consider this:
         *If the flapper collides with a wall on the next frame,
         then try moving another direction*
-        *How do we calculate where it will be on the next frame?*
         """
         if self.frame_counter == self.movement_frames:
             self.frame_counter = 0
-            num1 = randint(1,5)
+            num1 = randint(1,10)
 
-            #   Change directions (40%)
-            if num1 == 1 or num1 == 2:
+            #   Change directions (30%)
+            if num1 in [1, 2, 3]:
                 num = randint(0,7)
                 #   Move down
                 if num == 0:
@@ -770,17 +836,17 @@ class Flapper(Enemy):
                     self.vel = vec(self.speed // 2, -self.speed // 2)
                 #   Move bottom-left
                 elif num == 6:
-                    self.vel = vec(self.speed // 2, -self.speed // 2)
+                    self.vel = vec(-self.speed // 2, self.speed // 2)
                 #   Move bottom-right
                 elif num == 7:
                     self.vel = vec(self.speed // 2, self.speed // 2)
 
-            #   Keep same direction (60%)
-            elif num1 == 3 or num1 == 4:
+            #   Keep same direction (30%)
+            elif num1 in [4, 5, 6]:
                 pass
                 
-            #   Stop (20%)
-            elif num1 == 5:
+            #   Stop (40%)
+            elif num1 in [7, 8, 9, 10]:
                 self.vel = vec(0,0)
             
         else:
@@ -1224,6 +1290,8 @@ class Gleemer(Enemy):
         self.ready = True
         # = Timer for Spawning = #
         self.timer = 0.0
+        # = Spawn Refresh = #
+        self.spawn_refresh = 0.25
 
 
     def setSpeed(self, row):
@@ -1257,14 +1325,15 @@ class Gleemer(Enemy):
         
         if not self.ready:
             self.timer += seconds
-            if self.timer >= 0.5:
+            if self.timer >= self.spawn_refresh:
                 self.timer = 0.0
                 self.ready = True
 
 
 class Laser(Enemy):
-    def __init__(self, position=vec(0,0), direction=1, vel = vec(500,0)):
-        super().__init__(position, "laser.png", nFrames=3)
+    def __init__(self, position=vec(0,0), direction=1, vel = vec(900,0)):
+        super().__init__(position, "laser.png", nFrames=3,
+                         push_player=False)
         self.row = 0
         self.id = "noStop"
         self.hurtRow = 0
@@ -1292,7 +1361,6 @@ class Laser(Enemy):
         return None
     
     def bounce(self, block):
-        print("Bounce")
         self.dead = True
 
     def hurt(self, damage, setHit=True):
@@ -1545,6 +1613,7 @@ class LavaKnight(Enemy):
 
     def getCollisionRect(self):
         return pygame.Rect((self.position[0], self.position[1]+8), (32,24))
+    
     def getStartupRect(self):
         return pygame.Rect((self.position[0]-200, self.position[1]+32), (400, 24))
     

@@ -2,13 +2,13 @@ from rooms import majestus, grotto, chapel, fields, isles
 
 LOAD = {
     # ==== Wavering Grotto ==== #
-    # "room": grotto.Wavering_1,
-    # "position": (16*9, 16*9),
-    # "area": False
-
-    "room": grotto.Wavering_3,
-    "position": (16*9, 16*18),
+    "room": grotto.Wavering_1,
+    "position": (16*9, 16*9),
     "area": False
+
+    # "room": grotto.Wavering_3,
+    # "position": (16*9, 16*18),
+    # "area": False
 
 
     # ==== Grotto Boss ==== #

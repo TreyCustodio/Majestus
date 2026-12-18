@@ -43,11 +43,11 @@ class Wavering_1(MajestusEngine):
     """New version of the first room"""
     def __init__(self):
         super().__init__(enemies = [
-                                    Fire_Flapper(vec(16*10, 16*4)),
-                                    Ice_Flapper(vec(16*8, 16*2)),
-                                    BetaFlapper(vec(16*9, 16*3)),
-                                    Gale_Flapper(vec(16*8, 16*4)),
-                                    Thunder_Flapper(vec(16*10, 16*2)),
+                                    # Fire_Flapper(vec(16*10, 16*4)),
+                                    # Ice_Flapper(vec(16*8, 16*2)),
+                                    # BetaFlapper(vec(16*9, 16*3)),
+                                    # Gale_Flapper(vec(16*8, 16*4)),
+                                    # Thunder_Flapper(vec(16*10, 16*2)),
 
 
                                     # Ice_Boner(vec(16*14, 16*4)),
@@ -57,10 +57,10 @@ class Wavering_1(MajestusEngine):
                                     # Boner(vec(16*9, 16*5)),
                                     # Fire_Boner(vec(16*12, 16*6)),
 
-                                    Stinger(vec(16*3, 16*6)),
+                                    # Stinger(vec(16*3, 16*6)),
                                     ],
                          npcs = [
-                             Geemer(vec(16*3, 16*3), text = SPEECH["wavering_geemer1"])
+                            #  Geemer(vec(16*3, 16*3), text = SPEECH["wavering_geemer1"])
                          ],
 
                          bgm="03",
@@ -107,13 +107,18 @@ class Wavering_2(MajestusEngine):
                                     Slimer(vec(16*21, 16*5 + 8)),
                                     Slimer(vec(16*14, 16*5 + 8)),
 
-                                    Boner(vec(16*8, 16*3)),
-                                    Boner(vec(16*9, 16*3)),
-                                    Boner(vec(16*10, 16*3))
+                                    
                                     ],
+                         
+
                          bgm="03", room_dir="tut_2",
                          roomId=5
                         )
+        self.npcs = [
+            Sign(vec(self.size[0] - (64*2), 16 * 5), text= SPEECH["tutorial_1"], icon = (7,0)),
+            Sign(vec(16*4, 16 * 5), text= SPEECH["tutorial_1b"], icon = (7,0))
+
+            ]
         
         self.triggers = [
             Trigger(vec(16*27,208-2), width=48, id=1),
@@ -127,6 +132,22 @@ class Wavering_2(MajestusEngine):
                       4,6,7
                       ]
 
+    def load_enemies(self):
+        super().load_enemies()
+
+        if self.player.position[0] > 304:
+            self.loaded_enemies += [
+                # Boner(vec(16*8, 16*3)),
+                Boner(vec(16*9, 16*3)),
+                # Boner(vec(16*10, 16*3))
+            ]
+        else:
+            self.loaded_enemies += [
+                Boner(vec(16*8 + 304, 16*3)),
+                # Boner(vec(16*9 + 304, 16*3)),
+                # Boner(vec(16*10 + 304, 16*3))
+            ]
+            
     def load_blocks(self):
         self.blocks = self.triggers + self.blocks
         self.createHorizontal()
@@ -312,19 +333,19 @@ class Wavering_3(MajestusEngine):
                                     ],
 
                          npcs = [
-                                    Sign(vec(16*9, 16*15), text= SPEECH["tutorial_2"], icon = (7,0))
+                                Sign(vec(16*9, 16*15), text= SPEECH["tutorial_2"], icon = (7,0))
                                 ],
 
                          bgm="03", room_dir="tut_3",
-                         roomId=7
+                         roomId=7,
+
                         )
 
         self.doors = [0,2,1]
         self.blocks += [
             # Sign collision
             IBlock(vec(16*9, 16*15)),
-            # Lock
-            Lock(vec(16*8, 0), "tut_3")
+            
         ]
         
         self.triggers = [
@@ -333,6 +354,10 @@ class Wavering_3(MajestusEngine):
             Trigger(vec(16*18 + 14, 16*5), height=48, id = 3)
         ]
 
+    def unlock_door(self, door):
+        super().unlock_door(door)
+        FLAGS[12] = True
+    
     def load_blocks(self):
         self.blocks = self.triggers + self.blocks
         self.createVertical()
@@ -348,6 +373,8 @@ class Wavering_3(MajestusEngine):
             self.transport(Wavering_4, position_int=3, keepBGM=True)
 
     def load_progress(self):
+        if not FLAGS[12]:
+            self.blocks += [Lock(vec(16*8, 0), "tut_3")]
         return
     
     def load_doors(self):
@@ -378,14 +405,23 @@ class Wavering_4(MajestusEngine):
                                     Flapper(vec(16*10, 16*5)),
                                     Flapper(vec(16*10, 16*7))
                                     ],
+                         npcs = [
+                             Sign(vec(16*4, 16*3), text=SPEECH["tutorial_3"])
+                         ],
                          bgm="03", room_dir="tut_4",
-                         roomId=8
+                         roomId=8,
+
+                         has_reward=True,
+                         reward = Key(vec(16*9, 16*6), is_reward=True)
                         )
 
         self.doors = [3]
         self.triggers = [
             Trigger(vec(-14, 16*5), height=48, id = 1)
         ]
+
+    def collect_reward(self):
+        FLAGS[11] = True
 
     def load_blocks(self):
         self.blocks = self.triggers + self.blocks
@@ -396,6 +432,8 @@ class Wavering_4(MajestusEngine):
             self.transport(Wavering_3, vec(16*17, 16*6), keepBGM=True)
 
     def load_progress(self):
+        if FLAGS[11]:
+            self.has_reward = False
         return
     
     def load_doors(self):
@@ -426,26 +464,33 @@ class Wavering_Boss(MajestusEngine):
                                     # Ice_Boner(vec(16*10, 16*4))
                                     ],
                          bgm="09",
-                         room_dir="knight",
-                         roomId=4, has_ground=True
+                         room_dir="alpha_flapper",
+                         roomId=4
                         )
 
         self.trigger1 = Trigger(door = 0, id=1)
+        self.trigger2 = Trigger(door = 2, id=2)
+
         self.doors = [0]
         self.boss = IceAlphaFlapper(vec(16*8, 16*4))
 
         self.text_int = 0
 
     def load_blocks(self):
-        self.blocks.append(self.trigger1)
+        self.blocks += [self.trigger1, self.trigger2]
         self.createSquare()
 
     def trigger_collision(self, trigger_id):
+        if self.fighting_boss:
+            self.player.handleCollision(self.trigger1)
+            return
+        
         if trigger_id == 1:
-            if self.fighting_boss:
-                self.player.handleCollision(self.trigger1)
-            else:
-                self.transport(Wavering_3, position=vec(140, 20), keepBGM=False)
+            self.transport(Wavering_3, position=vec(140, 20), keepBGM=False)
+
+        elif trigger_id == 2:
+            self.transport(chapel.Entrance, vec(*get_exit_position(vec(RESOLUTION[0], RESOLUTION[1] * 2), 0)), keepBGM=False)
+
 
     def load_progress(self):
         return
@@ -465,7 +510,7 @@ class Wavering_Boss(MajestusEngine):
 
         elif self.text_int == 1:
             if not self.speaking:
-                self.bsl("16")
+                self.bsl("19")
                 self.text_int = 2
 
         elif self.text_int == 2:

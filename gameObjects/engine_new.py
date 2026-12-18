@@ -131,11 +131,18 @@ class MajestusEngine(ABC):
     """An Abstract engine that controls the game's objects"""
     def __init__(self, size = RESOLUTION, enemies = [], max_enemies = 0, npcs = [], bgm = "01", room_dir = "",
                  roomId = -1, has_ground = False,
+                 has_reward = False, reward = None,
+                 room_name = "",
                  shop_items = []):
 
         #   == Metadata ==    #
         self.room_dir = room_dir
         self.size = size
+        if room_name != "":
+            self.room_name = Drawable(vec(0,48), path.join("levels", room_dir, room_name))
+        else:
+            self.room_name = None
+
         self.floor = Floor(room_dir=room_dir)
         if has_ground:
             self.ground = Ground(room_dir=room_dir)
@@ -147,6 +154,9 @@ class MajestusEngine(ABC):
         self.boss_theme = None
         self.camera = Camera.getInstance()
         self.camera_blend = -5
+        self.has_reward = has_reward
+        self.reward = reward
+        self.reward_spawned = False
 
 
         # === Camera === #
@@ -334,9 +344,17 @@ class MajestusEngine(ABC):
         #   Finish Initialization   #
         self.initialized = True
 
-    def unlock_door(self):
-        self.playSound("unlock.wav")
+    def unlock_door(self, door):
+        self.play_sound("unlock.wav")
+        self.remove(door)
 
+    def spawn_reward(self):
+        self.play_sound("room_clear.wav")
+        self.drops.append(self.reward)
+
+    def collect_reward(self):
+        return
+    
     def transport(self, room=None, position=vec(0,0), position_int = -1, keepBGM = False):
         """
         Transport the player to a different room.
@@ -382,6 +400,8 @@ class MajestusEngine(ABC):
         elif obj in self.drops:
             del self.drops[self.drops.index(obj)]
 
+        elif obj in self.blocks:
+            del self.blocks[self.blocks.index(obj)]
         return
 
     def play_ost(self, music, play_intro = False):
@@ -433,52 +453,52 @@ class MajestusEngine(ABC):
 
         # == Corners == #
         t = [
-            GrottoTile(vec(0,0), tile = "green_corner", row_offset=2),
+            GrottoTile(vec(0,0), tile = "green_corner", row_offset=0),
         ]
 
         # == Left Edge == #
         for i in range(3, int(self.size[1]) // 16 - 3):
-            t += [GrottoTile(vec(0, 16 * i), tile = "outer_tile", orientation="left", row_offset=2)]
+            t += [GrottoTile(vec(0, 16 * i), tile = "outer_tile", orientation="left", row_offset=0)]
 
             if i % 2 != 0:
                 t += [
-                    GrottoTile(vec(16, 16 * i), tile = "red_top_1", orientation="left", row_offset=2),
-                    GrottoTile(vec(32, 16 * i), tile = "red_bottom_1", orientation="left", row_offset=2),
+                    GrottoTile(vec(16, 16 * i), tile = "red_top_1", orientation="left", row_offset=0),
+                    GrottoTile(vec(32, 16 * i), tile = "red_bottom_1", orientation="left", row_offset=0),
                 ]
             else:
                 t += [
-                    GrottoTile(vec(16, 16 * i), tile = "green_top_1", orientation="left", row_offset=2),
-                    GrottoTile(vec(32, 16 * i), tile = "green_bottom_1", orientation="left", row_offset=2),
+                    GrottoTile(vec(16, 16 * i), tile = "green_top_1", orientation="left", row_offset=0),
+                    GrottoTile(vec(32, 16 * i), tile = "green_bottom_1", orientation="left", row_offset=0),
                 ]
 
         # == Right Edge == #
         for i in range(3, int(self.size[1]) // 16 - 3):
-            t += [GrottoTile(vec(self.size[0] - 16, 16 * i), tile = "outer_tile", orientation="right", row_offset=2)]
+            t += [GrottoTile(vec(self.size[0] - 16, 16 * i), tile = "outer_tile", orientation="right", row_offset=0)]
 
             if i % 2 == 0:
                 t += [
-                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "red_top_1", orientation="right", row_offset=2),
-                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "red_bottom_1", orientation="right", row_offset=2),
+                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "red_top_1", orientation="right", row_offset=0),
+                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "red_bottom_1", orientation="right", row_offset=0),
                 ]
             else:
                 t += [
-                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "green_top_1", orientation="right", row_offset=2),
-                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "green_bottom_1", orientation="right", row_offset=2),
+                    GrottoTile(vec(self.size[0] - 32, 16 * i), tile = "green_top_1", orientation="right", row_offset=0),
+                    GrottoTile(vec(self.size[0] - 48, 16 * i), tile = "green_bottom_1", orientation="right", row_offset=0),
                 ]
 
         # == Top Edge == #
         for i in range(3, int(self.size[0]) // 16 - 3):
-            t += [GrottoTile(vec(16 * i, 0), tile = "outer_tile", row_offset=2)]
+            t += [GrottoTile(vec(16 * i, 0), tile = "outer_tile", row_offset=0)]
 
             if i % 2 != 0:
                 t += [
-                    GrottoTile(vec(16 * i, 16), tile = "red_top_1",row_offset=2),
-                    GrottoTile(vec(16 * i, 32), tile = "red_bottom_1", row_offset=2),
+                    GrottoTile(vec(16 * i, 16), tile = "red_top_1",row_offset=0),
+                    GrottoTile(vec(16 * i, 32), tile = "red_bottom_1", row_offset=0),
                 ]
             else:
                 t += [
-                    GrottoTile(vec(16 * i, 16), tile = "green_top_1",  row_offset=2),
-                    GrottoTile(vec(16 * i, 32), tile = "green_bottom_1", row_offset=2),
+                    GrottoTile(vec(16 * i, 16), tile = "green_top_1",  row_offset=0),
+                    GrottoTile(vec(16 * i, 32), tile = "green_bottom_1", row_offset=0),
                 ]
 
         # == Bottom Edge == #
@@ -486,17 +506,17 @@ class MajestusEngine(ABC):
             if i== 8 or i == 9 or i == 10:
                 continue
 
-            t += [GrottoTile(vec(16 * i, self.size[1] - 16), tile = "outer_tile", orientation = "up", row_offset=2)]
+            t += [GrottoTile(vec(16 * i, self.size[1] - 16), tile = "outer_tile", orientation = "up", row_offset=0)]
 
             if i % 2 != 0:
                 t += [
-                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "red_top_1", orientation = "up",row_offset=2),
-                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "red_bottom_1",  orientation = "up",row_offset=2),
+                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "red_top_1", orientation = "up",row_offset=0),
+                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "red_bottom_1",  orientation = "up",row_offset=0),
                 ]
             else:
                 t += [
-                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "green_top_1",   orientation = "up",row_offset=2),
-                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "green_bottom_1",  orientation = "up",row_offset=2),
+                    GrottoTile(vec(16 * i, self.size[1] - 32), tile = "green_top_1",   orientation = "up",row_offset=0),
+                    GrottoTile(vec(16 * i, self.size[1] - 48), tile = "green_bottom_1",  orientation = "up",row_offset=0),
                 ]
      
         
@@ -523,6 +543,43 @@ class MajestusEngine(ABC):
             self.blocks.append(IBlock((i*16, 0), height=42))
             self.blocks.append(IBlock((i*16 +16*11, 0), height=42))
         return
+
+    def create_pool(self, position, width = 1, height = 1) -> None:
+        pos = position.copy()
+        max_x = 16 + (16 * width)
+        max_y = 16 + (16 * height)
+
+        # == Edge Tiles == #
+        t = [
+            GrottoTile(pos, tile = "water_tl"),
+            GrottoTile(vec(pos[0] + max_x, pos[1]), tile = "water_tr"),
+
+            
+
+            GrottoTile(vec(pos[0], pos[1] + max_y), tile = "water_bl"),
+            GrottoTile(vec(pos[0] + max_x, pos[1] + max_y), tile = "water_br"),
+        ]
+
+        # == Middle Tiles == #
+        for y in range(1, height+1):
+            for x in range(1, width+1):
+                t += [GrottoTile(vec(pos[0] + 16 * x, pos[1] + 16 * y), tile = "water_mm")]
+                
+        for y in range(1, height+1):
+            t += [
+                GrottoTile(vec(pos[0], pos[1] + 16 * y), tile = "water_ml"),
+                GrottoTile(vec(pos[0] + max_x, pos[1] + 16 * y), tile = "water_mr"),
+            ]
+
+        for x in range(1, width+1):
+            t += [
+                GrottoTile(vec(pos[0] + 16 * x, pos[1]), tile = "water_tm"),
+                GrottoTile(vec(pos[0] + 16 * x, pos[1] + max_y), tile = "water_bm"),
+            ]
+        
+        
+        
+        self._tiles += t
 
     def createSquare(self):
         ##Left, Right
@@ -841,6 +898,8 @@ class MajestusEngine(ABC):
             self.hud.draw(surf, self.player)
             if self.draw_boss_health:
                 self.bossHealthbar.draw(surf, self.boss.hp)
+            if self.room_name:
+                self.room_name.draw(surf)
 
     def handle_weapons(self):
         """Check if any of the player is using any of their weapons"""
@@ -915,7 +974,7 @@ class MajestusEngine(ABC):
 
         # === Quit Shopping === #
         if EM.performAction("element"):
-            self.display_text(self.shop_keeper.get_exit_text(), box = 2,
+            self.display_text(self.shop_keeper.get_exit_text(), box = 4,
                               play_sound=False, char_sound = self.shop_keeper.get_char_sound())
             self.shopping = False
             self.shop_keeper = None
@@ -1034,7 +1093,6 @@ class MajestusEngine(ABC):
                     if INV["keys"] >= 1:
                         INV["keys"] -= 1
                         self.unlock_door(b)
-                        del b
 
                     else:
                         if b.ready_to_display:
@@ -1045,6 +1103,16 @@ class MajestusEngine(ABC):
                 #   Block Collision #
                 else:
                     self.player.handleCollision(b)
+
+    def npc_collision(self):
+        for n in self.npcs:
+            if n.ignore_collision:
+                continue
+            #   Projectile Collision    #
+
+            #   Player Collision    #
+            if self.player.doesCollide(n):
+                self.player.handleCollision(n)
 
     def weapon_collision(self, weapon, enemy):
         """Called when a weapon collides with an enemy"""
@@ -1091,11 +1159,16 @@ class MajestusEngine(ABC):
                     self.remove(d)
                     self.drop_count -= 1
                     self.hud.addObject(d.image)
-                    d.interact(self.player)
+                    display_text = d.interact(self.player)
+                    if display_text != None and display_text != "":
+                        self.display_text(display_text, box=2)
+                    if d.is_reward:
+                        self.collect_reward()
 
         #   Terrain #
         #   Blocks  #
         self.block_collision()
+        self.npc_collision()
         # AE.lockCollision(self)
 
 
@@ -1219,11 +1292,12 @@ class MajestusEngine(ABC):
 
 
         # === Drops === #
-        for d in self.drops:
-            d.update(seconds)
-            if d.disappear:
-                self.remove(d)
-                self.drop_count -= 1
+        if not self.speaking:
+            for d in self.drops:
+                d.update(seconds)
+                if d.disappear:
+                    self.remove(d)
+                    self.drop_count -= 1
 
         #   Numbers + Hud   #
         self.hud.update(seconds, self.player)
@@ -1270,6 +1344,12 @@ class MajestusEngine(ABC):
                     p = e.get_spawned_objects()
                     if p:
                         self.loaded_enemies += p
+
+        # === Spawn the room's Reward === #
+        if self.has_reward:
+            if not self.reward_spawned and len(self.loaded_enemies) == 0:
+                self.spawn_reward()
+                self.reward_spawned = True
 
         #   Player  #
         self.player.update(seconds)

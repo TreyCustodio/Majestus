@@ -5,8 +5,17 @@ from utils import RESOLUTION, TRANSPORT_POSITIONS, get_door_position
 from . import grotto, fields, throwdown, isles
 
 class ChapelEngine(MajestusEngine):
-    def __init__(self, size=RESOLUTION, enemies=[], max_enemies=0, npcs=[], bgm="01", room_dir="", roomId=-1, has_ground=False):
-            super().__init__(size, enemies, max_enemies, npcs, bgm, room_dir, roomId, has_ground)
+    def __init__(self, size=RESOLUTION, enemies=[], max_enemies=0, npcs=[],
+                 bgm="01", room_dir="", roomId=-1,
+                 has_ground=False,
+                 has_reward = False,
+                 reward = None,
+                 room_name = ""
+                 ):
+            super().__init__(size, enemies, max_enemies, npcs, bgm, room_dir, roomId, has_ground,
+                             has_reward=has_reward, reward=reward,
+                             room_name=room_name
+                             )
 
     def load_blocks(self):
         self.createLava()
@@ -51,7 +60,7 @@ class Entrance(ChapelEngine):
         self.doors = [0,2]
         
         self.npcs = [
-            Geemer((16*8, 16*4), SPEECH["intro_geemer"], 0, 2)
+            Jeemer_Entrance((16*8, 16*7))
         ]
 
     def load_blocks(self):
@@ -71,7 +80,45 @@ class Entrance(ChapelEngine):
         
         return
 
+    def update_camera(self, seconds):
+        if self.cutscene:
+            target_x = int(self.player.position[0]) - (self.camera.getSize()[0] // 2) + 8
+            target_y = int(self.player.position[1]) - (116)
+            
+            # blend = (
+            #     self.get_camera_blend(target_x, target_y, seconds)
+            #     if self.camera_lock_transition else 1
+            # )
+    
+            blend = self.get_camera_blend(target_x, target_y, seconds, base_rate = 5)
+    
+            self.camera.position[0] += (target_x - self.camera.position[0]) * blend
+            self.camera.position[1] += (target_y - self.camera.position[1]) * blend
+    
+            # Snap the camera in place once it catches up to the player
+            if abs(target_x - self.camera.position[0]) < 0.5:
+                self.camera.position[0] = target_x
+            if abs(target_y - self.camera.position[1]) < 0.5:
+                self.camera.position[1] = target_y
+    
+            Drawable.updateOffset(self.camera, self.size)
+        else:
+            super().update_camera(seconds)
 
+        
+    def update(self, seconds, update_enemies=True, update_weapons=True):
+        super().update(seconds, update_enemies, update_weapons)
+        if FLAGS[20]:
+            if self.cutscene and not self.speaking:
+                print("stop")
+                self.cutscene = False
+
+        if not FLAGS[20] and self.player.position[1] <= 16*9:
+            FLAGS[20] = True
+            self.display_text(SPEECH["intro_geemer"], box=2, char_sound="geemer_1.wav")
+            self.cutscene = True
+
+        
 
 
 
@@ -88,7 +135,9 @@ class Intro_1(ChapelEngine):
             room_dir = "intro_1",
             bgm="04",
             enemies=[],
-            npcs = []
+            npcs = [],
+            # room_name = "name.png"
+
         )
 
         # self.itemsToCollect = 1
@@ -271,6 +320,51 @@ class Intro_1(ChapelEngine):
     def load_progress(self):
         return
 
+    def update_camera(self, seconds):
+        ## == Get the targeted positions == #
+        screen_width, screen_height = self.camera.getSize()
+        center_target = (self.size[0] - screen_width) // 2
+        center_target_left = center_target + (center_target // 2) + 32
+        center_target_right = (center_target + screen_width) - (center_target // 2) - 16
+
+        right_target = self.size[0] - screen_width
+        player_center_x = self.player.getCenterX()
+
+        # == Check where the player is == #
+        # Top
+        if self.player.position[1] <= (self.size[1] // 2) - 8:
+            target_x = center_target
+            target_y = 0
+        
+        # Left
+        elif player_center_x < center_target_left:
+                target_x = 0
+                target_y = 304
+
+
+        # Right
+        elif player_center_x >= center_target_right:
+            target_x = right_target
+            target_y = 304
+
+
+        # Center
+        else:
+            target_x = center_target
+            target_y = 304
+
+        blend = self.get_camera_blend(target_x, target_y, seconds, base_rate=5)
+        self.camera.position[0] += (target_x - self.camera.position[0]) * blend
+        self.camera.position[1] += (target_y - self.camera.position[1]) * blend
+
+        # == Lock the camera in place == #
+        if abs(target_x - self.camera.position[0]) < 0.5:
+            self.camera.position[0] = target_x
+        if abs(target_y - self.camera.position[1]) < 0.5:
+            self.camera.position[1] = target_y
+
+        Drawable.updateOffset(self.camera, self.size)
+        
     
 
 class Intro_1b(ChapelEngine):
@@ -448,7 +542,8 @@ class Intro_2(ChapelEngine):
                     npcs = [
                         Geemer(COORD[2][9], SPEECH["intro_combat"], fps = 32),
                         Geemer(COORD[12][2], SPEECH["skipping_text"], fps = 50)
-                    ]
+                    ],
+                    # room_name = "name.png"
         )
         
   

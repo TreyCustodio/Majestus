@@ -22,7 +22,7 @@ class Interactable(Animated):
         self.drop = False
         self.disappear = False
         self.id = ""
-        self.ignoreCollision = False
+        self.ignore_collision = False
         self.mobster = mobster
         self.icon = icon
         self.text = ""
@@ -298,7 +298,7 @@ class Geemer(Interactable):
         self.feedText = feedText
         self.fead = not hungry
         
-        self.ignoreCollision = False
+        self.ignore_collision = False
         self.max = maxCount
         self.variant = variant #Repeats same line of text over and over
         self.dialogueCounter = 0 #Helpful for displaying multiple different conversations
@@ -370,7 +370,7 @@ class Geemer(Interactable):
     #                 self.interacted = True
     #                 self.text = SPEECH["intro_plantgeemer2"]
     #                 INV["plant"] -= 1
-    #                 self.ignoreCollision = True
+    #                 self.ignore_collision = True
     #                 self.framesPerSecond = 2
     #                 self.vel = vec(10, 0)
     #             else:
@@ -386,7 +386,7 @@ class Geemer(Interactable):
     #     elif self.hungry and INV["plant"] >= 1:
     #         engine.displayText(self.feedText)
     #         self.fead = True
-    #         self.ignoreCollision = True
+    #         self.ignore_collision = True
     #         self.framesPerSecond = 5
     #         self.vel = vec(10, 0)
     #         INV["plant"] -= 1
@@ -406,6 +406,23 @@ class Geemer(Interactable):
 
 
 
+class Jeemer_Entrance(Geemer):
+    def __init__(self, position=vec(0, 0), text=SPEECH["entrance_geemer_1"]):
+        super().__init__(position, text)
+        self.dialogue_int = 0
+
+    def get_text(self):
+        if self.dialogue_int == 0:
+            self.dialogue_int += 1
+            return SPEECH["entrance_geemer_1"]
+        elif self.dialogue_int == 1:
+            self.dialogue_int += 1
+            return SPEECH["entrance_geemer_2"]
+        elif self.dialogue_int == 2:
+            self.dialogue_int += 1
+            return SPEECH["entrance_geemer_3"]
+        elif self.dialogue_int == 3:
+            return SPEECH["entrance_geemer_4"]
 
 
 """
@@ -502,7 +519,7 @@ class Potion(ShopItem):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 20))
 
     def get_info_text(self):
-        return "That's %rJeemer Juice% .&&\nSmells a lot like cherries.$$\n\nWashington would be proud.\n"
+        return "That's %rJeemer Juice% .&&\nDrinking a serving of this bestows\nyou a bit of health.$$\nSmells a lot like cherries.$$\n\nWashington would be proud.\n"
     
     def get_buy_text(self):
         if INV["potion"] >= 9:
@@ -547,22 +564,22 @@ class Smoothie(ShopItem):
         return pygame.Rect((self.position[0]-2, self.position[1]), (20, 18))
 
     def get_info_text(self):
-        return "That's a delectable smoothie!\n(trademarked, of course).$$\nIt's straw lickin' good,\nand it'll make you feel\nfive points stronger!\n"
+        return "That's a %bdelectable smoothie%~!\n(trademarked, of course).$$\nIt's straw lickin' good,\nand it'll make you feel\nfive points healthier!\n"
 
     def get_buy_text(self):
         if INV["smoothie"] >= 9:
             return "Hey, you shouldn't go carrying\ntoo many of these!$$\nThey could end up going bad!\n"
         
-        return "Y/NFor a %bsmoothie%  it'll be\n%g20 bucks% .\n"
+        return "Y/NFor a %bdelectable smoothie%~\nit'll be %g20 bucks%~.\n"
     
     def buy(self) -> str:
         if INV["money"] < 20:
-            return "Sorry, but you don't have\nenough %gbucks%, bud.\n"
+            return "Sorry, but you don't have\nenough %gbucks%~, bud.\n"
         
         INV["money"] -= 20
         INV["smoothie"] += 1
 
-        return "Sweet! A %bdelectable smoothie%!$$\nDrink it from the [ITM]\nrow in the pause menu!$$\nMmmmm! Delicioso!\n"
+        return "Sweet! A %bdelectable smoothie%~!$$\nDrink it from the [ITM]\nrow in the pause menu!$$\nMmmmm! Delicioso!\n"
     
     # def interact(self, engine):
     #     if self.display:
@@ -645,11 +662,12 @@ class ChanceEmblem(ShopItem):
         return "This sparkling, gold emblem will\nsave you from death,$$\ngranting you a second chance at life\nafter taking fatal damage.$$\nIt's expensive, but it's worth it,\nI'm tellin' ya!\n"
 
     def buy(self) -> str:
+        if INV["money"] <= 100:
+            return "That's not enough %gbucks%, man.$$\nActually, if you're looking for a way\nto %gcarry some more cash%~,\nyou should explore the %rgrotto%~ more.$$\nThere's another shop deeper in\nthe area.&&\nThey sell %gbigger wallets%~ there.\n"
+        
         if INV["money"] < 150:
             return "Sorry, but you're gonna have to\nfind a few more %gbucks%  if you\nwant this.\n"
-
-        if INV["money"] <= 100:
-            return "That's not enough %gbucks%.$$\nHave you been to the other\nshop in $rthis area%?$$\nThey sell a %gwallet% that'll\nlet you hold more %gbucks% !\n"
+        
         INV["money"] -= 150
         INV["chanceEmblem"] = True
 

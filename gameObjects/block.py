@@ -73,7 +73,18 @@ class GrottoTile(Animated):
         "red_corner_water":     (6,0),
         "green_corner_water":   (7,0),
 
-        "outer_tile":           (8,0)
+        "outer_tile":           (8,0),
+
+        # = Water Tiles = #
+        "water_tl":             (11,0),
+        "water_tm":             (12,0),
+        "water_tr":             (13,0),
+        "water_ml":             (11,1),
+        "water_mm":             (12,1),
+        "water_mr":             (13,1),
+        "water_bl":             (11,2),
+        "water_bm":             (12,2),
+        "water_br":             (13,2)
     }
 
 
@@ -131,8 +142,6 @@ class GrottoTile(Animated):
             
             self.animationTimer -= 1 / self.framesPerSecond
             self.set_image()
-    
-
 
 class Terrain(IBlock):
     def __init__(self, position=vec(0, 0), width=16, height=16, popProjectiles=True, vanish=False, id = ""):

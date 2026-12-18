@@ -72,7 +72,8 @@ class Name(Drawable):
 
 
 class Lock(Drawable):
-    def __init__(self, position, room_dir):
+    def __init__(self, position, room_dir, id = 0):
+        self.id = id
         self.room_dir = room_dir
         self.position = position
         self.image = SpriteManager.getInstance().getFx(room_dir, "lock.png", (0,0))

@@ -8,7 +8,8 @@ class Drop(Animated):
     """
     def __init__(self, position=vec(0,0),
                  row=0, nFrames = 4, life_time=5,
-                 fps = 8, ignore_collision = False):
+                 fps = 8, ignore_collision = False,
+                 is_reward = False):
         super().__init__(position, "drops.png", (0,row), nFrames, fps)
         
         # self.position[0] -= self.get_width() // 2
@@ -23,6 +24,7 @@ class Drop(Animated):
         self.disappear = False
         self.life_time = life_time
         self.interacted = False
+        self.is_reward = is_reward
     
     def get_width(self):
         """Return the width of the drop's image"""
@@ -228,15 +230,15 @@ class Key(Drop):
     """
     Parent class for item pickups
     """
-    def __init__(self, position=vec(0,0)):
-        super().__init__(position, 3)
+    def __init__(self, position=vec(0,0), is_reward = False):
+        super().__init__(position, 3, is_reward=is_reward)
         self.text = SPEECH["key"]
 
-    def interact(self, player, engine):
+    def interact(self, player):
         if not self.interacted:
             self.interacted = True
             INV["keys"] += 1
-            engine.displayText(self.text)
+            return self.text
     
     def update(self, seconds):
         ##Keys dont disappear after their lifetime

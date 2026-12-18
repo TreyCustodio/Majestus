@@ -79,7 +79,7 @@ FLAGS = [False for i in range(300)]
 #19 ->
 
 #   Chapel Hall
-#20 ->
+#20 -> Entrance Jeemer
 #21 ->
 #22 ->
 #23 ->
@@ -393,7 +393,7 @@ INV = {
     "beer": 0,
     "joint":0,
     "speed":0,
-    "keys": 0,
+    "keys": 1,
 
     # == Elemental Upgrades == #
     "flameCost": 20,
@@ -689,38 +689,64 @@ See what I did there? ;)&&\n\
 Keep a watchful eye on\n\
 your ammo count!\n",
 
-    "key":
-"   Picked up a key.&&",
-    "switch_unlocked" : "A switch was unlocked.",
-    "door_unlocked" : "A door was unlocked.",
-    "room_clear":
+"key":
+"   Picked up a %ykey%~.$$\n\
+Seems like it could fit\n\
+any inside any lock.\n",
+
+"switch_unlocked" : "A switch was unlocked.",
+"door_unlocked" : "A door was unlocked.",
+"room_clear":
 "   Room cleared!",
-"intro_geemer":"You thought I was a monster,\n\
+
+"intro_geemer":
+"You thought I was a monster,\n\
 didn't you?$$\n\
 Don't worry, man,\n\
 I get that a lot.$$\n\
 What's a dude like you\n\
 doing in here anyway?&&\n\
-Heh heh heh heh.$$\n\
+Are you a %bNonnie%~?$$\n\
+Ha ha ha ha!&&\n\
+No way, man!\n\
+That's incredible.$$\n\
+I just don't understand what\n\
+motivates you guys to die\n\
+in %rMajestus%~.$$\n\
+Heh heh heh heh...&&\n\
 You humans always gotta\n\
-satisfy those desires...\n",
+satisfy your desires...\n",
 
-"intro_geemer1":
-"I'm a Geemer, man.\n\
-I know all kindsa stuff.\n\
-My bros are around too.&&\n",
+"entrance_geemer_1":
+"You've already made it\n\
+further than most of the\n\
+others who venture here.$$\n\
+And you don't even use\n\
+%pthe elements%~!$$\n\
+You're pretty special, guy.\n",
 
-"intro_geemer2":
+"entrance_geemer_2":
+"I'm a %rJeemer%~, man.\n\
+I know all kindsa stuff.&&\n\
+Oh, my bros are around too.$$\n\
+Most of the creatures in here\n\
+will try to kill you, but me\n\
+and my bros like humans.$$\n\
+Stop by for a quick chat\n\
+if you're ever in the mood,\n\
+man. Maybe we can help you.\n",
+
+"entrance_geemer_3":
 "My name? Oh, dude...&&\n\
-Geemers don't have names,\n\
-brooooo...&&\n",
+Jeemers don't have names,\n\
+brooooo...\n",
 
-"intro_geemer3":
+"entrance_geemer_4":
 "Dude I'm so hungry!\n\
-Ya got anything to eat,\n\
-mannnnnnnnnn????????????&&\n",
+Ya got anything to eat,&&\n\
+mannnnnnnnnn????????????\n",
 
-    "intro_sign": "/ Temple of the Naturalites\n\
+"intro_sign": "/ Temple of the Naturalites\n\
    These sacred halls host\n\
  unwavering souls, who were\n\
 corrupted by power and greed.\n\
@@ -781,14 +807,14 @@ Reds pop back up,\n\
 Green means they're timed.\n",
 
 "intro_pushableblocks":
-"Do you know about those\n\
-pushable blocks?&& Dude!$$\n\
-They were actually created\n\
-by the goddess's frost.$$\n\
-When they touch anything\n\
-they don't wanna touch,\n\
-They disappear!\n",
-
+"Do you know about the %ipushable\n\
+blocks of ice%~ ice around here?&&\n\
+Dude!$$\n\
+They're actually magic blocks\n\
+created by the %igoddess's frost%~.$$\n\
+So they disappear if they get in a\n\
+tight spot, but they just reappear\n\
+right where you found them.\n",
 
 "intro_roomclear":
 "Looks like orange switches\n\
@@ -1226,7 +1252,22 @@ I'll die pursuing my dream.\n",
 # $~%fKyro Phoenix%~$_   $~\n",
 
 "tutorial_1":
-"Press Y to shoot arrows.",
+"\nPress [Arrow] to shoot arrows.$$\n\
+Each enemy you defeat will\n\
+drop something useful.$$\n\
+Try collecting as many\n\
+spoils as you can!\n",
+
+"tutorial_1b":
+"When your health is full,\n\
+the enemies you defeat will\n\
+drop more money than usual.$$\n\
+Stay healthy to rack up quick %gbucks%~\n\
+you can use to buy\n\
+weapons and items.$$\n\
+%rBe warned:%~&&\n\
+Enemy drops only stay fresh\n\
+for a short time before spoiling.\n",
 
 "tutorial_2":
 "To the person who has found\n\
@@ -1234,16 +1275,19 @@ this sign,$$\n\
 Try as you might, but those\n\
 eyeball creatures will not\n\
 be destroyed.$$\n\
-They will shoot you\n\
-and kill you unless you\n\
-stare them down.$$\n\
+You'll need to %rstare them down%~\n\
+as you walk past them,\n\
+lest they kill you.$$\n\
 Hold your [target] button\n\
 to maintain your direction,\n\
 and sidestup past their gaze.\n",
 
-"tutorial_4":
-"Many rooms will reward you\n\
-for slaying every enemy.\n\
+"tutorial_3":
+"Most rooms will reward you\n\
+for slaying every enemy.$$\n\
+If you ever run into any foes you\n\
+can't defeat, try coming back\n\
+after you find some new weapons.$$\n\
 It's never a bad idea\n\
 to bash some heads in.\n",
 
