@@ -1070,6 +1070,17 @@ class MajestusEngine(ABC):
     === Collision Detection ===
     """
     def block_collision(self):
+        if self._tiles:
+            for t in self._tiles:
+                # if t.ignore_collision:
+                #     continue
+                if self.player.doesCollide(t):
+                    if t.id == "water":
+                        self.player.set_water()
+                        break
+
+                self.player.set_ground()
+
         for b in self.blocks:
             #   Projectile Collision    #
             if b.popProjectiles:

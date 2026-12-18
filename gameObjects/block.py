@@ -9,10 +9,13 @@ Blocks are static, 16x16, cube-shaped objects
 that impede the player's movement.
 """
 class Block(Drawable):
-    def __init__(self, position=vec(0,0), offset = (5,0), vanish = False):
+    def __init__(self, position=vec(0,0), offset = (5,0), vanish = False,
+                 id = 0):
         super().__init__(position, "Objects.png", offset)
+        self.id = id
         self._update = False
         self._lock = False
+        self.ignore_collision = False
         self.width = 16
         self.height = 16
         self.popProjectiles = True
@@ -97,11 +100,12 @@ class GrottoTile(Animated):
         if tile == "":
             offset = (0,0)
         else:
+            if "water" in tile:
+                self.id="water"
             offset = GrottoTile.TILES[tile]
 
         self.orientation = orientation
         self.row_offset = row_offset
-        
 
         super().__init__(position, fileName = self.tileset, offset=offset)
         self.offset = offset
@@ -167,7 +171,6 @@ class Trigger(IBlock):
     """
     def __init__(self, position = vec(0,0), text="", door = -1, width = 16, height = 16,
                  id = 0):
-        self.id = id
 
         if door == 0:
             super().__init__((16*9, (16*13)))
@@ -214,7 +217,8 @@ class Trigger(IBlock):
             super().__init__(position)
             self.width = width
             self.height = height
-        
+
+        self.id = id
         self.door = door
         self.text = text
     

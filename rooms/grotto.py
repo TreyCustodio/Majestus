@@ -367,7 +367,9 @@ class Wavering_3(MajestusEngine):
             self.transport(Wavering_2, position_int=2, keepBGM=True)
         elif trigger_id == 2:
             # self.transport(Wavering_Boss, vec(16*9,16*9), keepBGM=False)
-            self.transport(chapel.Entrance, vec(*get_exit_position(vec(RESOLUTION[0], RESOLUTION[1] * 2), 0)), keepBGM=False)
+            # self.transport(chapel.Entrance, vec(*get_exit_position(vec(RESOLUTION[0], RESOLUTION[1] * 2), 0)), keepBGM=False)
+            self.transport(Wavering_5, vec(16 * 9 + 304, 16*9), keepBGM=False)
+
 
         elif trigger_id == 3:
             self.transport(Wavering_4, position_int=3, keepBGM=True)
@@ -523,3 +525,46 @@ class Wavering_Boss(MajestusEngine):
                 FLAGS[110] = True
                 self.player.keyUnlock()
                 self.text_int = 4
+
+
+
+
+class Wavering_5(MajestusEngine):
+    """Stinger room"""
+    def __init__(self):
+        super().__init__(size = vec(608, 208),
+                         enemies = [
+                                    ],
+                         npcs = [
+                         ],
+                         bgm="03", room_dir="tut_2",
+                         roomId=8,
+
+                        #  has_reward=True,
+                        #  reward = Key(vec(16*9, 16*6), is_reward=True)
+                        )
+
+        self.doors = [1,2,
+                      4,6,7]
+        self.triggers = [
+            Trigger(vec(-14, 16*5), height=48, id = 1)
+        ]
+
+    def collect_reward(self):
+        return
+        # FLAGS[11] = Trues
+
+    def load_blocks(self):
+        self.blocks = self.triggers + self.blocks
+        self.createSquare()
+        self.create_pool(vec(16*6, 16*6), width=16)
+
+    def trigger_collision(self, trigger_id):
+        if trigger_id == 1:
+            self.transport(Wavering_3, vec(16*17, 16*6), keepBGM=True)
+
+    def load_progress(self):
+        return
+    
+    def load_doors(self):
+        self.set_doors("square", 2)

@@ -9,6 +9,23 @@ from math import ceil, sqrt
 import pygame
 
 
+class WaterShadow(object):
+    _INSTANCE = None
+
+    @classmethod
+    def get_instance(cls):
+        if cls._INSTANCE == None:
+            cls._INSTANCE = cls._WS()
+        return cls._INSTANCE
+
+    class _WS(Animated):
+        def __init__(self):
+            super().__init__(vec(0,0), "Link.png", offset = (0,57), nFrames = 4, fps = 8)
+
+        def set_position(self, position):
+            self.position = position.copy()
+
+
 
 class Player(Animated):
     def __init__(self, position=vec(0,0), direction=2, fileName = "Link.png"):
@@ -63,6 +80,9 @@ class Player(Animated):
         self.keyDown_lock = False
         self.directionLock = False
         self.positionLock = False
+
+        ## Terrain
+        self.on_water = False
 
         ##  Special
         self.drunk = False  # Buff to attack, nerf to speed
@@ -266,6 +286,11 @@ class Player(Animated):
             drawSurface.blit(SpriteManager.getInstance().getSprite("null.png"), (0,0))
         else:
             super().draw(drawSurface, drawHitbox)
+
+        if self.on_water:
+            WaterShadow.get_instance().set_position(self.position.copy())
+            WaterShadow.get_instance().draw(drawSurface)
+            return
     
     """
     Movement and event handling
@@ -740,6 +765,12 @@ class Player(Animated):
     """
     Collision detection
     """
+    def set_water(self):
+        self.on_water = True
+
+    def set_ground(self):
+        self.on_water = False
+        
     def interactable(self, object):
         return self.getCollisionRect().colliderect(object.get_interaction_rect())
     
